@@ -11,6 +11,9 @@ Findings behind [SKILL.md](SKILL.md). Newest first.
 5. Prior-art plugins for Windows agent hosts (an MSYS toolchain plugin covers path conversion in depth; link, do not copy).
 6. Re-run every volatile claim's repro in `evergreen.json` on the current harness.
 
+## R-002 · 2026-11-28 · prior art: relaunch wrapper
+- kitaekatt's relaunch-kit (github.com/kitaekatt/plugins-kit, plugins/relaunch-kit, MIT) wraps `claude` in a `clauder` launcher: the session asks for a restart through an MCP tool, and on exit the launcher relaunches with `--resume <session id>` (or a fresh session with a hand-off prompt), keeping user flags, skipping non-terminal and `-p` runs, and stopping after four restarts inside 20 s. Linked as the prior art for a real host restart; nothing copied.
+
 ## R-001 · 2026-11-15 · harvest and prior art
 - 45 lessons harvested from one owner's agent memory and skills; 22 eval cases written; bare baseline 14 fail, 3 pass, 5 not run.
 - Prior art: no plugin covers the Claude Code tool-level quirks (heredoc, Write decoding, `$!`); an existing Windows toolchain plugin covers MSYS path conversion and is linked rather than duplicated.
