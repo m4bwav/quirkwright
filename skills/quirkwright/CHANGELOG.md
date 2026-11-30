@@ -2,6 +2,10 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first.
 
+## C-009 · 2026-11-30 · 0.4.2 · liveness probe and shared-file lock
+- [references/processes.md](references/processes.md): `os.kill(pid, 0)` sends Ctrl+C on Windows (use OpenProcess + GetExitCodeProcess, `use_last_error=True`); parallel read-modify-write of a shared file loses rows (mkdir lock with owner token).
+- because: harvest item co-dir-lock (career-ops-hq/career-ops lib/dir-lock.mjs, MIT; idea only); measured 42 of 80 rows lost in harvestwright before its lock.
+
 ## C-008 · 2026-11-27 · 0.4.1 · log event files
 - The `agent-tooling` auto mode preset names ai-docs/log/ event files beside log.md, since everlast 0.8.0 writes the project log one file per event; AGENTS.md links ai-docs/log/.
 - because: everlast 0.8.0 (a shared log.md made every pair of open PRs conflict).
