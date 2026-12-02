@@ -43,6 +43,6 @@ QW automode revert --apply             # removes every [qw:...] rule again
 
 Values such as the GitHub owner, the LAN hosts and the folders come from `QUIRKWRIGHT_HOME/automode.json` (`{"owner": "...", "hosts": ["..."], "folders": ["..."], "people": "..."}`) or `--set key=value`. A preset whose values are missing is skipped and named in `missing`.
 
-Settings are read when a session starts: new sessions get the rules. An agent that runs `apply` in auto mode is blocked, which is how it should be. The owner runs it in their own shell, in another tool, or approves it in manual mode.
+Settings are read when a session starts: new sessions get the rules. An agent that runs `apply` in auto mode is blocked, which is how it should be. The owner runs it in their own shell, in another tool, or approves it in manual mode. Quickest, with no mode switch: the owner types it after `!` in the Claude Code prompt (`! python <path>/qw.py automode apply all --apply`). Bash mode runs the command as the owner, so the classifier never judges it. The agent's job is to print that exact line, ready to paste.
 
 Prose allow rules work best when they name the owner, the scope (their repos, their machines, agent-made folders) and the date they were authorized. A rule that says "allow everything" is ignored or overridden by the defaults.
