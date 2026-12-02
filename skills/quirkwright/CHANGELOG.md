@@ -2,6 +2,10 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first.
 
+## C-010 · 2026-12-01 · 0.4.3 · ssh config macOS-only options
+- `qw.py doctor` reports `ssh_config` (`--ssh-config PATH`, default `~/.ssh/config`): `UseKeychain` lines not covered by an earlier `IgnoreUnknown`, with a warning; [references/paths.md](references/paths.md) row. 1 test, 4 cases.
+- because: harvest item d12-cwtfigo (DozenTwelve/CWTFIGO knowledge/sources/windows.md, MIT; idea only). Measured: Git Bash OpenSSH 10.3 and Windows OpenSSH 9.5 both exit 255 on such a config, 0 with the guard; doctor flagged 0 of 2 failing fixtures before, 2 of 2 after, 0 false flags.
+
 ## C-009 · 2026-11-30 · 0.4.2 · liveness probe and shared-file lock
 - [references/processes.md](references/processes.md): `os.kill(pid, 0)` sends Ctrl+C on Windows (use OpenProcess + GetExitCodeProcess, `use_last_error=True`); parallel read-modify-write of a shared file loses rows (mkdir lock with owner token).
 - because: harvest item co-dir-lock (career-ops-hq/career-ops lib/dir-lock.mjs, MIT; idea only); measured 42 of 80 rows lost in harvestwright before its lock.

@@ -6,7 +6,9 @@ Commands (each prints one JSON object):
   pid <pattern> [--all]            real Windows pid(s) of processes whose command line matches
   wait --done RE --fail RE --deadline S <log>   wait for success or NEW failure lines, with a deadline
   hidden-run [--timeout S] [--log F] -- <cmd...>   run on a hidden desktop: its windows never take focus
-  doctor [--plugin NAME]           shell tools, python3 stub, cwd case vs MCP keys, path headroom, installPath
+  doctor [--plugin NAME]           shell tools, python3 stub, cwd case vs MCP keys, path headroom, installPath, ssh config macOS-only options
+
+harvestwright: d12-cwtfigo https://github.com/DozenTwelve/CWTFIGO tier - 2026-12-01 (doctor ssh_config)
 
 Exit codes: 0 ok, 1 findings / failure / timeout, 2 usage error.
 """
@@ -343,6 +345,34 @@ def mcp_case(cwd, claude_json):
     return {"checked": True, "exact_key": bool(exact), "case_mismatch_keys": folded}
 
 
+MAC_ONLY_SSH = ("usekeychain",)
+
+
+def ssh_config_mac_only(path):
+    """Options only Apple's ssh knows; Windows and Git Bash ssh exit 255 on them unless an
+    earlier IgnoreUnknown line names them. Include files are not followed."""
+    import fnmatch
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return {"checked": False}
+    ignored, bad = [], []
+    for n, raw in enumerate(lines, 1):
+        s = raw.strip()
+        if not s or s.startswith("#"):
+            continue
+        m = re.match(r"(\S+?)\s*(?:=|\s)\s*(.*)$", s)
+        if not m:
+            continue
+        key, val = m.group(1).lower(), m.group(2).strip().strip('"')
+        if key == "ignoreunknown":
+            ignored += [p.strip().lower() for p in val.split(",") if p.strip()]
+        elif key in MAC_ONLY_SSH and not any(fnmatch.fnmatchcase(key, p) for p in ignored):
+            bad.append({"line": n, "option": m.group(1)})
+    return {"checked": True, "path": path, "unguarded": bad}
+
+
 def installed_path(name, plugins_json):
     try:
         with open(plugins_json, "r", encoding="utf-8") as f:
@@ -372,6 +402,7 @@ def cmd_doctor(args):
         "cwd_len": len(cwd),
         "path_headroom": 259 - len(cwd),
         "mcp_case": mcp_case(cwd, os.path.join(home, ".claude.json")),
+        "ssh_config": ssh_config_mac_only(args.ssh_config or os.path.join(home, ".ssh", "config")),
     }
     if args.plugin:
         rep["plugin"] = installed_path(args.plugin, os.path.join(home, ".claude", "plugins", "installed_plugins.json"))
@@ -382,6 +413,9 @@ def cmd_doctor(args):
         warn.append("cwd is deep: clones and builds here may pass 260 chars")
     if rep["mcp_case"].get("case_mismatch_keys"):
         warn.append("MCP project key differs from cwd only by case: local MCP servers will not load")
+    if rep["ssh_config"].get("unguarded"):
+        warn.append("ssh config has macOS-only options (UseKeychain): ssh here exits 255; "
+                    "put 'IgnoreUnknown UseKeychain' at the top")
     if (rep["stdout_encoding"] or "").lower() not in ("utf-8", "utf8"):
         warn.append("stdout is not UTF-8: set PYTHONIOENCODING=utf-8 or reconfigure")
     rep["warnings"] = warn
@@ -528,6 +562,7 @@ def main(argv=None):
     h.add_argument("command", nargs=argparse.REMAINDER)
     d = sub.add_parser("doctor")
     d.add_argument("--plugin")
+    d.add_argument("--ssh-config", help="ssh config to check (default ~/.ssh/config)")
     a = sub.add_parser("automode", help="add, preview or remove Claude Code auto mode allow rules (run by the owner)")
     a.add_argument("action", choices=("list", "plan", "apply", "revert"))
     a.add_argument("presets", nargs="*", help="preset names, or all (opt-in presets must be named)")
