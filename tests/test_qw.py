@@ -133,6 +133,20 @@ class DoctorTests(unittest.TestCase):
         for k in ("shells", "python3", "path_headroom", "mcp_case", "warnings"):
             self.assertIn(k, r)
 
+    def test_ssh_config_mac_only(self):
+        d = tempfile.mkdtemp()
+        cases = {"Host a\n  UseKeychain yes\n": 1,
+                 "IgnoreUnknown UseKeychain\nHost a\n  UseKeychain yes\n": 0,
+                 "Host a\n  UseKeychain=yes\nIgnoreUnknown usekey*\n": 1,
+                 "IgnoreUnknown AddKeysToAgent,use*\nHost a\n  usekeychain no\n": 0}
+        for i, (text, want) in enumerate(cases.items()):
+            p = os.path.join(d, "c%d" % i)
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(text)
+            code, r = run(["doctor", "--ssh-config", p])
+            self.assertEqual(len(r["ssh_config"]["unguarded"]), want, text)
+            self.assertEqual(any("UseKeychain" in w for w in r["warnings"]), bool(want))
+
     def test_mcp_case(self):
         d = tempfile.mkdtemp()
         p = os.path.join(d, "c.json")
