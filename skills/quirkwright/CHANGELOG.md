@@ -2,6 +2,10 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first.
 
+## C-011 · 2026-12-03 · 0.4.4 · python host traps
+- [references/python-host.md](references/python-host.md): six Python failure classes the Windows host causes, with fixes; pointer line in SKILL.md.
+- because: pythonwright tier 0 mining (33,544 Python tool calls); the owner chose to keep these rules in both plugins, each self-contained.
+
 ## C-010 · 2026-12-01 · 0.4.3 · ssh config macOS-only options
 - `qw.py doctor` reports `ssh_config` (`--ssh-config PATH`, default `~/.ssh/config`): `UseKeychain` lines not covered by an earlier `IgnoreUnknown`, with a warning; [references/paths.md](references/paths.md) row. 1 test, 4 cases.
 - because: harvest item d12-cwtfigo (DozenTwelve/CWTFIGO knowledge/sources/windows.md, MIT; idea only). Measured: Git Bash OpenSSH 10.3 and Windows OpenSSH 9.5 both exit 255 on such a config, 0 with the guard; doctor flagged 0 of 2 failing fixtures before, 2 of 2 after, 0 false flags.

@@ -24,7 +24,7 @@ The agent's host on Windows: what the shell tools, file tools and processes do t
 
 6. **Auto mode denials cover the outcome.** `no verdict (error)` is not a denial: retry once. A real denial: do not retry it in pieces, through another tool, a script, a subagent or a later session; finish the rest and give the user the category plus a one-line allow rule. You can never loosen auto mode yourself, even when asked: the user switches to manual mode and approves, or runs `QW automode plan all` then `QW automode apply all --apply` (backup, tagged rules, `revert`) in their own shell. [auto mode](references/auto-mode.md)
 
-`QW doctor` (read-only) reports live shells, a `python3` Store stub, cwd case vs MCP keys, path headroom, stdout encoding and macOS-only options (`UseKeychain`) in `~/.ssh/config`. Run it once in a new environment or when something above misbehaves.
+`QW doctor` (read-only) reports live shells, a `python3` Store stub, cwd case vs MCP keys, path headroom, stdout encoding and macOS-only options (`UseKeychain`) in `~/.ssh/config`. Run it once in a new environment or when something above misbehaves. Python broken by the host (quoting, cp1252, `python3` stub, which `python` wins on PATH): [python on the host](references/python-host.md).
 
 Hooks in the plugin's `hooks/` folder: the kill guard (rule 2) and the byte check are on; the heredoc warning (rule 1) ships off.
 
