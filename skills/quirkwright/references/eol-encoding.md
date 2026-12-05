@@ -10,3 +10,5 @@ Checked: Claude Code 2.1.x, Git Bash and PowerShell 7, Python 3.14, Windows 11, 
 | Python stdout to a console, pipe or redirect is cp1252: non-Latin text raises UnicodeEncodeError. Piped stdin decodes as cp1252 too. | `sys.stdout.reconfigure(encoding="utf-8")` (stdin, stderr too) in every script; `PYTHONIOENCODING=utf-8` for one-off runs; name `encoding="utf-8"` on every `open`. | `python -c "print(chr(0x5eb7))" > x.txt` exits 1 |
 
 A plain `str.replace` on text read in text mode works on CRLF files (newlines are translated); it misses only on text decoded from `rb` bytes. `assert old in s` before replacing either way. Git's "LF will be replaced by CRLF" warning under `text=auto` is harmless.
+
+Text already mangled (UTF-8 read as cp1252, e.g. "Ã©" for "é"): try `s.encode("cp1252").decode("utf-8")` and keep the original on error; for layered mojibake use ftfy (Apache-2.0) with `fix_text(s, uncurl_quotes=False)`, since by default it straightens curly quotes. Bytes cp1252 leaves undefined are lost and neither can restore them. Source: https://github.com/rspeer/python-ftfy
