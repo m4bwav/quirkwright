@@ -9,7 +9,7 @@ quirkwright is one skill plus a small standard-library script, `qw.py`. Each rul
 ## What you get
 
 - **The skill** ([SKILL.md](skills/quirkwright/SKILL.md)): four short rules, with references loaded only when a rule applies (escapes, line endings and encoding, processes, waits, paths, plugins).
-- **`qw.py`** (Python 3.9+, no dependencies, one JSON object out):
+- **`qw.py`** ([Python 3.9+](https://github.com/m4bwav/quirkwright/wiki/Install-Python), no dependencies, one JSON object out):
   - `check <files> [--expect-eol lf]`: CR bytes, control bytes, BOM, half-decoded escapes in what was just written.
   - `pid "<command>"`: real Windows pids for a command line, with start times, wait loops set aside.
   - `wait <log> --done RE --fail RE --deadline S`: waits on a log and stops on failure or deadline, never forever.
@@ -18,6 +18,8 @@ quirkwright is one skill plus a small standard-library script, `qw.py`. Each rul
 - **Hooks** ([hooks/](hooks/README.md)): on by default, refuse a kill by image name and byte-check every Write and Edit (warns only); the warning on backslashes in a Python heredoc ships off.
 
 ## Install
+
+New to this? Start with [Getting started](https://github.com/m4bwav/quirkwright/wiki/Getting-Started): it walks through installing Python and the plugin, step by step per OS.
 
 Claude Code:
 
