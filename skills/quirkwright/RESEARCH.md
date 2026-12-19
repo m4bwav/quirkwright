@@ -18,3 +18,10 @@ Findings behind [SKILL.md](SKILL.md). Newest first.
 - 45 lessons harvested from one owner's agent memory and skills; 22 eval cases written; bare baseline 14 fail, 3 pass, 5 not run.
 - Prior art: no plugin covers the Claude Code tool-level quirks (heredoc, Write decoding, `$!`); an existing Windows toolchain plugin covers MSYS path conversion and is linked rather than duplicated.
 - Python 3.15 is due to make UTF-8 mode the default (PEP 686); recheck L-006 on that release.
+
+### R-20261219-1 · 2026-12-19 · QuoteBench: How Matched Scores Can Hide Command-Path Failures
+- Summary: 56 tasks show agent Bash failures often come from serialization and reparsing after generation; escaping at the interpolation point fixes them. For quirkwright: supports pass-by-file and heredoc rules for shell quoting.
+- Track: subject
+- Sources: https://arxiv.org/abs/2608.13547
+- Magnitude: minor
+- Applied: none (note from the institutions backfill, technique-harvest candidates/inst-2026-backfill-b2-keepers.json)
