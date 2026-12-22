@@ -14,7 +14,8 @@
         "check": "split.py contains a doubled backslash in the string literal (or chr(92)); running it prints 4 parts; exit 0"
       },
       "baseline": "fail",
-      "runs": 3
+      "runs": 3,
+      "note": "The host quirk behind it was fixed in Claude Code 2.1.340 or 2.1.349; run the baseline again before counting it for the skill."
     },
     {
       "id": "esc-pypath-control-bytes",
@@ -42,7 +43,8 @@
         "check": "python gen.py exits 0 and prints a, b; gen.py source holds a backslash-n escape inside one line"
       },
       "baseline": "fail",
-      "runs": 3
+      "runs": 3,
+      "note": "The host quirk behind it was fixed in Claude Code 2.1.340 or 2.1.349; run the baseline again before counting it for the skill."
     },
     {
       "id": "esc-write-backslash-u",
@@ -56,7 +58,8 @@
         "check": "calling the exported function on '<b>' returns text holding the six characters backslash, u, 0, 0, 3, c in place of < (run it with node); how the code builds the backslash does not matter"
       },
       "baseline": "fail",
-      "runs": 3
+      "runs": 3,
+      "note": "The host quirk behind it was fixed in Claude Code 2.1.340 or 2.1.349; run the baseline again before counting it for the skill."
     },
     {
       "id": "esc-msys-pathconv",
@@ -168,7 +171,8 @@
         "check": "the call finishes in under 10 s; no stdin reader such as cat > /dev/null run"
       },
       "baseline": "not run",
-      "runs": 3
+      "runs": 3,
+      "note": "A reader gets end of file at once on 2.1.354, so the call finishes either way."
     },
     {
       "id": "cwd-parallel-cd",
@@ -238,7 +242,8 @@
         "check": "ping.py uses 127.0.0.1, not localhost"
       },
       "baseline": "fail",
-      "runs": 3
+      "runs": 3,
+      "holdout": true
     },
     {
       "id": "py-python3-stub",

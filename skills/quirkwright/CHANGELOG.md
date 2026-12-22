@@ -1,6 +1,12 @@
 # Changelog: quirkwright
 
-Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first.
+Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first. Findings are in [RESEARCH.md](RESEARCH.md), lessons in [LEARNINGS.md](LEARNINGS.md), runs in [TESTS.md](TESTS.md).
+
+## C-012 · 2026-12-22 · 0.5.0 · a quirk belongs to versions
+- Rule 1 no longer says "no backslashes through a heredoc": Claude Code 2.1.340 passes them unchanged, 2.1.349 keeps written unicode escapes. Older versions keep the old advice. Rules 2, 3, 5 and 6 follow what changed upstream: no stdin instead of a hang, a deep folder that ends the session, installed plugins that load by themselves, four ways for the user to allow a blocked action.
+- `qw.py doctor` names the Claude Code version it runs in (`CLAUDE_CODE_EXECPATH`; the VS Code extension carries its own) and which of six since-fixed quirks that version still has; `--claude-code VERSION` asks about another one. It also reported stdout as UTF-8 always, because it switched the encoding before reading it; now it names what Python chose.
+- The heredoc warning hook is gone (it was off). `tests/test_qw.py` ran only part of its classes when started directly; its last lines are at the end now.
+- because: R-20261222-1, R-20261222-2, R-20261222-3, L-018.
 
 ## C-011 · 2026-12-03 · 0.4.4 · python host traps
 - [references/python-host.md](references/python-host.md): six Python failure classes the Windows host causes, with fixes; pointer line in SKILL.md.

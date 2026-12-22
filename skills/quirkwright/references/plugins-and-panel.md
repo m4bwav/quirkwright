@@ -1,17 +1,18 @@
 # Plugin cache and the VS Code panel
 
-Checked: Claude Code 2.1.x (VS Code extension), Windows 11, 2026-11-15.
+Checked: Claude Code 2.1.354 (VS Code extension) and its docs, Windows 11, 2026-12-22.
 
 ## Plugin cache
 
 | Quirk | Rule | Repro |
 |---|---|---|
-| The plugin cache keeps every old version; a glob plus `head -1` reads the oldest. | Read `installPath` from `~/.claude/plugins/installed_plugins.json` (`qw.py doctor --plugin <name>`). | `ls ~/.claude/plugins/cache/<marketplace>/<plugin>/` |
-| A skill installed mid-session is not callable with the Skill tool ("Unknown skill"). | Ask the user to type `/reload-plugins` (agents cannot run slash commands); until then read the installed SKILL.md and run its scripts from `installPath`. |
-| Advice to "restart Claude Code" or "start a new session" to load a change is outdated. | Skill edits load live (`/reload-skills` forces it); plugin install, update or enable: the user types `/reload-plugins` at the desktop (over Remote Control it prints "/reload-plugins isn't available over a remote connection in this session.", so start a fresh session from the phone; `/reload-skills` works remotely); new session only for hooks, MCP, settings.json or CLAUDE.md the reload missed; never restart the desktop app. | install, then call it in the same session |
+| The plugin cache keeps every old version; a glob plus `head -1` reads the oldest. | Read `installPath` from `~/.claude/plugins/installed_plugins.json` (`qw.py doctor --plugin <name>`). A plugin from a local folder is read in place: `claude plugin list` prints `Read from: <folder>`. | `ls ~/.claude/plugins/cache/<marketplace>/<plugin>/` |
+| Before 2.1.339, a skill whose plugin was installed mid-session was unknown to the Skill tool. Since then an open session loads a newly installed plugin on its own. | On an older version, or when it still says "Unknown skill": the user types `/reload-plugins` (agents cannot run slash commands); until then read the installed SKILL.md and run its scripts from `installPath`. | install, then call it in the same session |
+| A plugin **update** still waits: `claude plugin update` changes the copy on disk, the open session keeps the old one. | The user types `/reload-plugins` at the desktop, or the next session has it. When it answers that the reload changes MCP tools, `--force` applies it at the cost of one uncached request. | update, then ask for the new behaviour |
+| Advice to "restart Claude Code" or "start a new session" to load a change is outdated. | Skill edits load live (`/reload-skills` forces it). Over Remote Control `/reload-plugins` answers "isn't available over a remote connection in this session." and reloads nothing (documented), so start a fresh session from the phone; `/reload-skills` works remotely. A new session only for hooks, MCP, settings.json or CLAUDE.md the reload missed; never restart the desktop app. | none |
 | claude.ai-synced skill copies under `~/.claude/skills/synced/` can be truncated. | Never edit or trust a synced copy; find the authoring source. | compare sizes with the source |
 
 ## VS Code chat panel
 
-- Code spans cannot be selected or copied there, so a URL the user must paste elsewhere goes on the clipboard (`Set-Clipboard '<url>'`) and as a link.
+- A URL the user must paste elsewhere goes on the clipboard (`Set-Clipboard '<url>'`) and in the reply as a link. Code spans could not be copied there in November 2026; the chat has been rebuilt since (2.1.333 and later) and this was not checked again.
 - Bare `file:///` URLs and backticked paths render as dead text: name files as markdown links with forward slashes and `%20` for spaces.

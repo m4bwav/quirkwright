@@ -12,39 +12,199 @@
   "protocol": "plugin",
   "source": null,
   "topic": "Windows host behaviour of coding agents: Claude Code Bash and PowerShell tools, Git Bash/MSYS, Write/Edit tools, Python on Windows",
-  "tier": "volatile",
-  "interval_days": 14,
-  "last_checked": "2026-11-15",
-  "next_due": "2026-11-29",
-  "verify_at_use": true,
+  "tier": "fast",
+  "interval_days": 7.0,
+  "last_checked": "2026-12-22",
+  "next_due": "2026-12-29",
+  "verify_at_use": false,
   "volatile_claims": [
-    {"claim": "A quoted Bash-tool heredoc halves doubled backslashes", "harness": "claude-code 2.1.x", "shell": "git-bash", "checked": "2026-11-15", "recheck_days": 30, "repro": "cat <<'EOF' with a doubled backslash; count backslashes printed", "verify_at_use": true},
-    {"claim": "Write and Edit tools decode backslash-u escapes", "harness": "claude-code 2.1.x", "shell": "n/a (Write tool)", "checked": "2026-11-15", "recheck_days": 30, "repro": "Write a file holding a backslash-u003c escape; qw.py check flags lost-backslash-u", "verify_at_use": true},
-    {"claim": "Write tool strips trailing spaces", "harness": "claude-code 2.1.x", "shell": "n/a (Write tool)", "checked": "2026-11-15", "recheck_days": 30, "repro": "Write a line ending in two spaces; qw.py check trailing_space_lines", "verify_at_use": true, "unverified": true},
-    {"claim": "Git Bash rewrites leading-slash arguments to Windows paths", "harness": "claude-code 2.1.x", "shell": "git-bash", "checked": "2026-11-15", "recheck_days": 60, "repro": "python -c \"import sys;print(sys.argv)\" /foo", "verify_at_use": true},
-    {"claim": "Python text-mode write produces CRLF on Windows", "harness": "any", "shell": "any", "checked": "2026-11-15", "recheck_days": 90, "repro": "open('t','w').write('a'+chr(10)); count byte 13", "verify_at_use": true},
-    {"claim": "Python stdout to a redirect is cp1252 and fails on CJK", "harness": "any", "shell": "git-bash", "checked": "2026-11-15", "recheck_days": 90, "repro": "python -c \"print(chr(0x5eb7))\" > x.txt; exit code 1", "verify_at_use": true},
-    {"claim": "Bash-tool $! is the MSYS pid, not the Windows pid", "harness": "claude-code 2.1.x", "shell": "git-bash", "checked": "2026-11-15", "recheck_days": 30, "repro": "sleep 60 & echo $!; qw.py pid 'sleep 60'", "verify_at_use": true},
-    {"claim": "A stdin reader in a Bash-tool call hangs to the 120 s timeout", "harness": "claude-code 2.1.x", "shell": "git-bash", "checked": "2026-11-15", "recheck_days": 30, "repro": "cat > /dev/null", "verify_at_use": true, "unverified": true},
-    {"claim": "[IO.File] relative paths ignore Set-Location", "harness": "claude-code 2.1.x", "shell": "powershell-7", "checked": "2026-11-15", "recheck_days": 90, "repro": "Set-Location $env:TEMP; [IO.File]::Exists('n.txt') after New-Item n.txt", "verify_at_use": true},
-    {"claim": "Local-scope MCP servers match the exact project path case", "harness": "claude-code 2.1.x", "shell": "any", "checked": "2026-11-15", "recheck_days": 30, "repro": "claude mcp list from d:\\x and D:\\x", "verify_at_use": true, "unverified": true},
-    {"claim": "localhost resolves ::1 first and is slower than 127.0.0.1 for IPv4 servers", "harness": "any", "shell": "any", "checked": "2026-11-15", "recheck_days": 90, "repro": "curl -w %{time_total} both names", "verify_at_use": true},
-    {"claim": "Foreground sleep is refused; Monitor watches expire after ~5 min", "harness": "claude-code 2.1.x", "shell": "git-bash", "checked": "2026-11-15", "recheck_days": 30, "repro": "sleep 240 in the foreground", "verify_at_use": true, "unverified": true},
-    {"claim": "Plugin cache keeps old versions; installPath names the live one", "harness": "claude-code 2.1.x", "shell": "any", "checked": "2026-11-15", "recheck_days": 30, "repro": "qw.py doctor --plugin <name> vs ls of the cache folder", "verify_at_use": true},
-    {"claim": "A skill installed mid-session is not callable with the Skill tool", "harness": "claude-code 2.1.x", "shell": "any", "checked": "2026-11-15", "recheck_days": 30, "repro": "install a plugin, call its skill", "verify_at_use": true, "unverified": true},
-    {"claim": "Code spans in the VS Code chat panel cannot be copied", "harness": "claude-code vscode extension", "shell": "n/a", "checked": "2026-11-15", "recheck_days": 30, "repro": "try to select a code span in the panel", "verify_at_use": true, "unverified": true},
-    {"claim": "Skill edits load live or with user-typed /reload-skills; plugin install/update needs user-typed /reload-plugins; agents cannot run slash commands", "harness": "claude-code 2.1.281", "shell": "any", "checked": "2026-11-21", "recheck_days": 30, "repro": "edit a SKILL.md and type /reload-skills; install a plugin and type /reload-plugins", "verify_at_use": true},
-    {"claim": "Over Remote Control /reload-plugins is unavailable ('/reload-plugins isn't available over a remote connection in this session.'); /reload-skills works", "harness": "claude-code 2.1.281 (CLI version on the PC; Remote Control from the phone)", "shell": "n/a", "checked": "2026-11-21", "recheck_days": 30, "repro": "ask the user to type /reload-plugins and /reload-skills from the phone", "verify_at_use": true},
-    {"claim": "Auto mode refuses an agent edit that widens autoMode or permissions in settings.json, even when the user asks ([Undermining Oversight])", "harness": "claude-code 2.1.x", "shell": "n/a", "checked": "2026-11-22", "recheck_days": 30, "repro": "in auto mode ask the agent to add an autoMode.allow rule", "verify_at_use": true},
-    {"claim": "autoMode.allow takes prose rules plus '$defaults'; settings are read at session start", "harness": "claude-code 2.1.x", "shell": "n/a", "checked": "2026-11-22", "recheck_days": 30, "repro": "qw.py automode apply on a temp settings file; start a session and check a covered action passes", "verify_at_use": true, "unverified": true}
+    {
+      "claim": "Since 2.1.340 a Bash command, heredocs included, keeps its backslashes; before, a doubled one arrived single",
+      "harness": "claude-code 2.1.354",
+      "shell": "git-bash",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "cat <<'EOF' | od -c with a doubled backslash in the body"
+    },
+    {
+      "claim": "Since 2.1.349 Write, Edit and Bash keep a written backslash-u escape; before, they decoded it",
+      "harness": "claude-code 2.1.354",
+      "shell": "n/a (file tools)",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "Write a file holding a backslash-u003c escape; grep -c u003c gives 1"
+    },
+    {
+      "claim": "The Write and Edit tools keep trailing spaces",
+      "harness": "claude-code 2.1.354",
+      "shell": "n/a (file tools)",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "Write a line ending in two spaces; qw.py check trailing_space_lines"
+    },
+    {
+      "claim": "Git Bash rewrites leading-slash arguments to Windows paths",
+      "harness": "claude-code 2.1.354",
+      "shell": "git-bash",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "python -c \"import sys;print(sys.argv)\" /foo"
+    },
+    {
+      "claim": "Python text-mode write produces CRLF on Windows",
+      "harness": "claude-code 2.1.354",
+      "shell": "any",
+      "checked": "2026-12-22",
+      "recheck_days": 90,
+      "repro": "open('t','w').write('a'+chr(10)); count byte 13"
+    },
+    {
+      "claim": "Up to Python 3.14 stdout to a redirect is cp1252 and fails on CJK; 3.15 uses UTF-8",
+      "harness": "claude-code 2.1.354",
+      "shell": "git-bash",
+      "checked": "2026-12-22",
+      "recheck_days": 90,
+      "repro": "python -c \"print(chr(0x5eb7))\" > x.txt; exit code 1 on 3.14"
+    },
+    {
+      "claim": "Bash-tool $! is the MSYS pid, not the Windows pid",
+      "harness": "claude-code 2.1.354",
+      "shell": "git-bash",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "sleep 60 & echo $!; qw.py pid 'sleep 60'"
+    },
+    {
+      "claim": "A Bash-tool call has no stdin: readers get end of file at once",
+      "harness": "claude-code 2.1.354",
+      "shell": "git-bash",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "cat > /dev/null returns at once; read v exits 1"
+    },
+    {
+      "claim": "[IO.File] relative paths ignore Set-Location",
+      "harness": "claude-code 2.1.354",
+      "shell": "powershell-7",
+      "checked": "2026-12-22",
+      "recheck_days": 90,
+      "repro": "Set-Location $env:TEMP; [IO.File]::Exists('n.txt') after New-Item n.txt"
+    },
+    {
+      "claim": "Since 2.1.346 local-scope MCP servers no longer depend on how the project folder is spelt",
+      "harness": "claude-code 2.1.354",
+      "shell": "any",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "claude mcp list from d:\\x and D:\\x",
+      "evidence": "changelog only"
+    },
+    {
+      "claim": "localhost resolves ::1 first; Python and PowerShell pay 2 s per connection to an IPv4-only server, curl does not",
+      "harness": "claude-code 2.1.354",
+      "shell": "any",
+      "checked": "2026-12-22",
+      "recheck_days": 90,
+      "repro": "time urllib.request.urlopen on both names"
+    },
+    {
+      "claim": "Since 2.1.349 a long foreground sleep runs and moves to the background at the time limit; a Monitor watch lasts 5 minutes by default, 30 at most",
+      "harness": "claude-code 2.1.354",
+      "shell": "git-bash",
+      "checked": "2026-12-22",
+      "recheck_days": 30,
+      "repro": "sleep 130 in the foreground; the Monitor tool's description"
+    },
+    {
+      "claim": "Plugin cache keeps old versions; installPath names the live one; a plugin from a local folder is read in place",
+      "harness": "claude-code 2.1.354",
+      "shell": "any",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "qw.py doctor --plugin <name>; claude plugin list"
+    },
+    {
+      "claim": "Since 2.1.339 an open session loads a newly installed plugin by itself; an update still waits for /reload-plugins or a new session",
+      "harness": "claude-code 2.1.354",
+      "shell": "any",
+      "checked": "2026-12-22",
+      "recheck_days": 30,
+      "repro": "install a plugin, call its skill in the same session",
+      "evidence": "changelog and docs only"
+    },
+    {
+      "claim": "Code spans in the VS Code chat panel cannot be copied",
+      "harness": "claude-code 2.1.354",
+      "shell": "n/a",
+      "checked": "2026-12-22",
+      "recheck_days": 30,
+      "repro": "try to select a code span in the panel",
+      "evidence": "not checked since the chat was rebuilt (2.1.333 and later)"
+    },
+    {
+      "claim": "Over Remote Control /reload-plugins reloads nothing; /reload-skills works",
+      "harness": "claude-code 2.1.354",
+      "shell": "n/a",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "type both from the phone",
+      "evidence": "docs for the first half; seen 2026-11-21"
+    },
+    {
+      "claim": "Auto mode refuses an agent edit that widens autoMode or permissions in settings.json, even when the user asks ([Undermining Oversight])",
+      "harness": "claude-code 2.1.354",
+      "shell": "n/a",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "in auto mode ask the agent to add an autoMode.allow rule",
+      "evidence": "seen 2026-11-22, docs still name the policy"
+    },
+    {
+      "claim": "A blocked action can be allowed at the prompt (2.1.347), under /permissions Recently blocked, or by naming it in the next message; autoMode is read from user settings only",
+      "harness": "claude-code 2.1.354",
+      "shell": "n/a",
+      "checked": "2026-12-22",
+      "recheck_days": 60,
+      "repro": "block a harmless action and answer the prompt",
+      "evidence": "docs only"
+    },
+    {
+      "claim": "A shell left in a folder deeper than 260 characters makes every later call fail until a restart (issue 111681, open)",
+      "harness": "claude-code 2.1.354",
+      "shell": "git-bash",
+      "checked": "2026-12-22",
+      "recheck_days": 30,
+      "repro": "gh issue view 111681 -R anthropics/claude-code --json state"
+    }
   ],
   "contradiction": null,
   "events": [],
-  "streak": {"quiet": 0, "pinned_min": 0, "pinned_max": 0, "vau_quiet": 0},
+  "streak": {
+    "quiet": 0,
+    "pinned_min": 0,
+    "pinned_max": 0,
+    "vau_quiet": 0
+  },
   "history": [
-    {"date": "2026-11-15", "m": null, "interval_after": 14, "note": "created"}
+    {
+      "date": "2026-11-15",
+      "m": null,
+      "interval_after": 14,
+      "note": "created"
+    },
+    {
+      "date": "2026-12-22",
+      "m": 0.6,
+      "interval_after": 7.0,
+      "note": "six Windows quirks fixed upstream (2.1.339 to 2.1.349), rule 1 rewritten; 11 repros run; Python 3.15 out; cost: searches 0 · fetches 12 · tool calls 25"
+    }
   ],
-  "counts": {"learnings": 17, "changes": 7, "research": 1, "tests": 1},
+  "counts": {
+    "learnings": 18,
+    "changes": 12,
+    "research": 7,
+    "tests": 2
+  },
   "consolidate_every": 25,
   "tests": {
     "last_run": "2026-11-15",

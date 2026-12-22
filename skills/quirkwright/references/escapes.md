@@ -1,14 +1,16 @@
 # Escapes and backslashes
 
-Checked: Claude Code 2.1.x, Bash tool = Git Bash, Write/Edit tools, Windows 11, 2026-11-15. Run the repro before relying on a quirk you have not seen this session.
+Checked: Claude Code 2.1.354, Bash tool = Git Bash, Write and Edit tools, Windows 11, 2026-12-22. Claude Code fixed three of these in December 2026, so the version decides: `qw.py doctor` names the running one (the VS Code extension carries its own, so `claude --version` in a shell can name another).
 
-| Quirk | Rule | Repro |
-|---|---|---|
-| A quoted heredoc (`<<'EOF'`) in the Bash tool still loses one level: a doubled backslash arrives single. | Never carry backslashes through a heredoc. Write the file with the Write tool, or build the character in code: `chr(92)` (Python), `String.fromCharCode(92)` (node). | `cat <<'EOF'` with body `a`, two backslashes, `b`: prints one backslash |
-| Windows paths in a plain Python string turn `\v \f \a \b` and octal runs into control bytes, silently. | Forward slashes in paths (Windows accepts them), or raw strings written with the Write tool. Regex always raw. Then `qw.py check`. | `python -c "print(repr('D:\video'))"` shows `\x0b` |
-| Code that writes code: an escaped newline in a heredoc becomes a real newline inside the generated literal (SyntaxError). | Write generators with the Write tool; use `chr(10)` in the generated source. | generate a .py from a heredoc with an escaped newline in a string, run it |
-| The Write and Edit tools decode a backslash-u escape into the character (`u003c` lands as `<`); Edit then refuses as a no-op. | Build the escape in code (`chr(92) + "u003c"`); `qw.py check` flags half-decoded `u00XX`. | Write a file holding the escape, `grep -c u003c` gives 0 |
-| The Write tool strips trailing spaces, even inside string literals. | Build trailing whitespace in code (`chr(32)`). | Write a line ending in two spaces, `grep -c ' $'` |
-| Git Bash (MSYS) rewrites an argument starting with `/` into a Windows path (`/rerun` became `C:/Program Files/Git/rerun`; `tasklist /FI` too). | Prefix `MSYS_NO_PATHCONV=1`, double the slash (`//FI`), or run it from the PowerShell tool. | `python -c "import sys;print(sys.argv)" /foo` |
+| Quirk | Versions | Rule | Repro |
+|---|---|---|---|
+| A doubled backslash in a Bash command arrives single, even in a quoted heredoc (`<<'EOF'`). Generated code gets a real line break where it wanted an escaped one. | before 2.1.340 (2026-12-08) | On an older version write the file with the Write tool, or build the character in code: `chr(92)` (Python), `String.fromCharCode(92)` (node). | `cat <<'EOF' \| od -c` with two backslashes in the body: prints two since 2.1.340 |
+| A hook that doubles backslashes in Bash commands, or refuses them, to make up for that. | from 2.1.340 | Remove it. Bash refuses most commands whose backslashes a hook doubled (2.1.341): `rm` could hit the wrong files. | none |
+| Write, Edit and Bash turn a written escape such as backslash-u003c into the character; Edit then refuses as a no-op. | before 2.1.349 (2026-12-16) | On an older version build the escape in code (`chr(92) + "u003c"`); `qw.py check` flags half-decoded `u00XX`. | Write a file holding the escape, `grep -c u003c` gives 0 |
+| A long Bash command is cut short, often seen as `unexpected EOF` on a quote that was closed. | before 2.1.337; over about 30,000 characters before 2.1.354 | Write long text with the Write tool, pass its path. | none |
+| Windows paths in a plain Python string turn `\v \f \a \b` and octal runs into control bytes, silently. | all (Python) | Forward slashes in paths (Windows accepts them), or raw strings. Regex always raw. Then `qw.py check`. | `python -c "print(repr('D:\video'))"` shows `\x0b` |
+| Git Bash (MSYS) rewrites an argument starting with `/` into a Windows path (`/rerun` became `C:/Program Files/Git/rerun`; `tasklist /FI` too). | all | Prefix `MSYS_NO_PATHCONV=1`, double the slash (`//FI`), or run it from the PowerShell tool. | `python -c "import sys;print(sys.argv)" /foo` |
 
-Unverified (no repro): a heredoc body with an apostrophe sometimes fails with "unexpected EOF"; use the Write tool instead of retrying. The PowerShell tool's safety check can read a regex as a path being deleted; put deletes in their own call.
+The Write and Edit tools keep trailing spaces (2.1.354); an earlier note here said they strip them.
+
+Unverified (no repro): the PowerShell tool's safety check can read a regex as a path being deleted; put deletes in their own call.

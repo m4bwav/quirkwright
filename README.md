@@ -2,7 +2,7 @@
 
 ![quirkwright banner](.github/images/banner.jpg)
 
-Rules and checks for AI coding agents running on a Windows host. Agents are mostly trained on Linux transcripts, so they trip over what Git Bash, the PowerShell tool, the file tools and Windows processes actually do: a backslash lost in a heredoc, a file quietly saved with CRLF, `$!` that is not the Windows pid, a wait loop that never sees the job fail.
+Rules and checks for AI coding agents running on a Windows host. Agents are mostly trained on Linux transcripts, so they trip over what Git Bash, the PowerShell tool, the file tools and Windows processes actually do: an argument such as `/rerun` turned into a folder path, a file quietly saved with CRLF, `$!` that is not the Windows pid, a wait loop that never sees the job fail.
 
 quirkwright is one skill plus a small standard-library script, `qw.py`. Each rule in it failed for a bare model on a clean run before it went in; rules the model already follows are folded into one line so they cost almost nothing.
 
@@ -14,8 +14,8 @@ quirkwright is one skill plus a small standard-library script, `qw.py`. Each rul
   - `pid "<command>"`: real Windows pids for a command line, with start times, wait loops set aside.
   - `wait <log> --done RE --fail RE --deadline S`: waits on a log and stops on failure or deadline, never forever.
   - `automode list|plan|apply|revert [presets|all] [--rule TEXT] [--apply]`: Claude Code auto mode allow rules for the owner to run (an agent in auto mode cannot): presets for the false blocks seen most, dry run unless `--apply`, backup first, tagged rules that `revert` removes.
-  - `doctor [--plugin NAME]`: live shells, the `python3` Store stub, path case, path headroom, stdout encoding, a plugin's installed version.
-- **Hooks** ([hooks/](hooks/README.md)): on by default, refuse a kill by image name and byte-check every Write and Edit (warns only); the warning on backslashes in a Python heredoc ships off.
+  - `doctor [--plugin NAME] [--claude-code VERSION]`: the Claude Code version it runs in and which since-fixed quirks that version still has, live shells, the `python3` Store stub, path headroom, stdout encoding, a plugin's installed version.
+- **Hooks** ([hooks/](hooks/README.md)): refuse a kill by image name and byte-check every Write and Edit (warns only).
 
 ## Install
 
@@ -44,7 +44,7 @@ The eval suite (cases with a no-skill baseline) is in [skills/quirkwright/evals/
 
 ## Keeping current
 
-Quirks change with every harness release, so the skill is an evergreen unit: its claims carry check dates and repros, and it is re-researched every couple of weeks. See [MAINTENANCE.md](skills/quirkwright/MAINTENANCE.md).
+Quirks change with every harness release: Claude Code fixed six of them in December 2026. So the skill is an evergreen unit: its claims carry versions, check dates and repros, and it is re-researched every week or two. See [MAINTENANCE.md](skills/quirkwright/MAINTENANCE.md).
 
 ## License
 

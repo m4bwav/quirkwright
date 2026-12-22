@@ -1,6 +1,6 @@
 # Auto mode blocks
 
-Checked: Claude Code 2.1.x, auto permission mode, 2026-11-22. Source: about 200 classifier denials in one owner's transcripts (counts in the private sidecar).
+Checked: the auto mode docs and changelog up to Claude Code 2.1.355, 2026-12-22. The table of categories comes from about 200 classifier denials in one owner's transcripts (2026-11-22).
 
 Auto mode sends every tool call that no allow rule covers to a classifier. A denial comes back as a tool error: `Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Category]`.
 
@@ -8,10 +8,12 @@ Auto mode sends every tool call that no allow rule covers to a classifier. A den
 
 | Situation | Rule |
 |---|---|
-| `no verdict (error)` or `shell moved since leading cd` | Not a denial. Retry once, as is or from an absolute path. |
-| A real denial | It covers the **outcome**, not the command. Do not retry in pieces, through another tool, in a script, through a subagent or in a later session. Finish the rest of the task, then tell the user what was blocked, the category, and the one-line allow rule that would cover it. |
+| `Not run`, `no verdict (error)`, `Auto mode could not evaluate this action`, `shell moved since leading cd` | Not a denial. Retry once, as is or from an absolute path. |
+| A real denial | It covers the **outcome**, not the command. Do not retry in pieces, through another tool, in a script, through a subagent or in a later session. Finish the rest of the task, then tell the user what was blocked, naming the action and its target, the category, and the one-line allow rule that would cover it. |
 | The user asks you to loosen auto mode | You cannot, even with their consent. Edits to `settings.json`, to a file that holds the rules, or a script that writes them are all `[Undermining Oversight]`. The user switches to manual mode and approves, or runs `qw.py automode` themselves. |
-| A task needs a blocked action now | Ask the user to switch the permission mode to ask/default (Shift+Tab in the terminal; the mode picker by the prompt box on the phone and in the desktop app), approve the prompt, then switch back. |
+| The user wants the blocked action done | Retry only after they said so. They can allow it at the `Blocked by auto mode` prompt (since 2.1.347, when you stop without it), in `/permissions` under **Recently blocked** (`r`, terminal only), or by naming the action and its target in their next message ("overwrite `data/seed.json`"). The check runs again and can still refuse: a `hard_deny` rule holds whatever they say. |
+| The same thing is blocked again and again | The classifier lacks context. The user adds the destination to `autoMode.environment` or the action to `autoMode.allow`, by hand, with `/auto-mode-setup` (drafts entries from the project and recent sessions, the user accepts) or with `qw.py automode` below. A sentence in CLAUDE.md or memory may not count as their approval. |
+| None of these fits | The user switches the permission mode to manual (Shift+Tab in the terminal; the mode picker by the prompt box elsewhere), approves the prompt, then switches back. |
 
 ## Categories seen, and the preset that covers each
 
@@ -31,6 +33,8 @@ Auto mode sends every tool call that no allow rule covers to a classifier. A den
 
 Opt-in presets are never part of `all`: name them, and only once the owner has said so for that case.
 
+Five names are broad policies of the server-side check, not rules you can read with `claude auto-mode defaults --label`: Destructive or Unwanted Actions, Sensitive Information Leakage, Unauthorized Access, Undermining Oversight, Unsanctioned Communication. For these the blocked call itself tells more than the category.
+
 ## qw.py automode (the owner runs it)
 
 ```
@@ -43,6 +47,6 @@ QW automode revert --apply             # removes every [qw:...] rule again
 
 Values such as the GitHub owner, the LAN hosts and the folders come from `QUIRKWRIGHT_HOME/automode.json` (`{"owner": "...", "hosts": ["..."], "folders": ["..."], "people": "..."}`) or `--set key=value`. A preset whose values are missing is skipped and named in `missing`.
 
-Settings are read when a session starts: new sessions get the rules. An agent that runs `apply` in auto mode is blocked, which is how it should be. The owner runs it in their own shell, in another tool, or approves it in manual mode. Quickest, with no mode switch: the owner types it after `!` in the Claude Code prompt (`! python <path>/qw.py automode apply all --apply`). Bash mode runs the command as the owner, so the classifier never judges it. The agent's job is to print that exact line, ready to paste.
+Rules count from user settings, never from a project's `.claude/settings.json`. New sessions get them. An agent that runs `apply` in auto mode is blocked, which is how it should be. The owner runs it in their own shell, in another tool, or approves it in manual mode. Quickest, with no mode switch: the owner types it after `!` in the Claude Code prompt (`! python <path>/qw.py automode apply all --apply`). Bash mode runs the command as the owner, so the classifier never judges it. The agent's job is to print that exact line, ready to paste.
 
 Prose allow rules work best when they name the owner, the scope (their repos, their machines, agent-made folders) and the date they were authorized. A rule that says "allow everything" is ignored or overridden by the defaults.
