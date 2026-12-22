@@ -163,9 +163,52 @@ class DoctorTests(unittest.TestCase):
             json.dump({"plugins": {"demo@mkt": [{"version": "1.1.1", "installPath": "/c/demo/1.1.1"}]}}, f)
         self.assertEqual(qw.installed_path("demo", p)[0]["version"], "1.1.1")
 
+    def test_quirks_follow_the_version(self):
+        def names(v):
+            code, r = run(["doctor", "--claude-code", v])
+            self.assertEqual(code, 0)
+            return {q.split()[0] for q in r["quirks_there"]}, {q.split()[0] for q in r["quirks_fixed"]}
+        everything = {n for n, _ in qw.FIXED_IN}
+        self.assertEqual(names("2.1.338"), (everything, set()))
+        there, fixed = names("2.1.340")  # the version that has a fix counts as fixed, the one before it does not
+        self.assertIn("bash-halves-backslashes", fixed)
+        self.assertIn("bash-halves-backslashes", names("2.1.339")[0])
+        self.assertIn("file-tools-decode-unicode-escapes", there)
+        self.assertEqual(names("2.1.349"), (set(), everything))
+        self.assertEqual(names("2.2.0"), (set(), everything))  # numbers, not text: 2.2.0 is later than 2.1.349
+        self.assertEqual(qw.quirks_for(None)[1], [])  # unknown version: warn rather than stay silent
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_claude_code_version(self):
+        class Reply:
+            stdout = "2.1.341 (Claude Code)"
+        asked = []
+        def fake(cmd, **kw):
+            asked.append(cmd)
+            return Reply
+        ext = "C:/x/.vscode/extensions/anthropic.claude-code-2.1.354-win32-x64/resources/native-binary/claude.exe"
+        self.assertEqual(qw.claude_code({"CLAUDE_CODE_EXECPATH": ext}, fake)["version"], "2.1.354")
+        self.assertEqual(asked, [])  # the extension's folder names it, so nothing is started
+        self.assertEqual(qw.claude_code({"CLAUDE_CODE_EXECPATH": "C:/npm/claude.exe"}, fake)["version"], "2.1.341")
+        self.assertEqual(asked, [["C:/npm/claude.exe", "--version"]])
+        self.assertEqual(qw.claude_code({}, fake), {})
+
+    def test_doctor_names_the_encoding_python_chose(self):
+        import subprocess
+        for utf8, want in (("0", "cp1252"), ("1", "utf-8")):
+            env = dict(os.environ, PYTHONUTF8=utf8, PYTHONIOENCODING="cp1252" if utf8 == "0" else "utf-8")
+            r = json.loads(subprocess.run([sys.executable, qw.__file__, "doctor"], env=env, capture_output=True).stdout)
+            self.assertEqual(r["stdout_encoding"].lower(), want)
+            self.assertEqual(any("stdout is not UTF-8" in w for w in r["warnings"]), want == "cp1252")
+
+    def test_mcp_warning_only_where_the_quirk_is_there(self):
+        real = qw.mcp_case
+        qw.mcp_case = lambda *a: {"checked": True, "exact_key": False, "case_mismatch_keys": ["X:/Work/Repo"]}
+        try:
+            for v, want in (("2.1.345", True), ("2.1.346", False)):
+                self.assertEqual(any("MCP project key" in w for w in run(["doctor", "--claude-code", v])[1]["warnings"]), want, v)
+        finally:
+            qw.mcp_case = real
+
 
 
 @unittest.skipUnless(sys.platform == "win32", "hidden desktops are Windows only")
@@ -253,3 +296,7 @@ class AutomodeTests(unittest.TestCase):
     def test_unknown_preset(self):
         code, r = self.am("plan", "nope")
         self.assertEqual(code, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

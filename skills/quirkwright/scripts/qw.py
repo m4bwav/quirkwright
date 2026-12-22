@@ -6,7 +6,8 @@ Commands (each prints one JSON object):
   pid <pattern> [--all]            real Windows pid(s) of processes whose command line matches
   wait --done RE --fail RE --deadline S <log>   wait for success or NEW failure lines, with a deadline
   hidden-run [--timeout S] [--log F] -- <cmd...>   run on a hidden desktop: its windows never take focus
-  doctor [--plugin NAME]           shell tools, python3 stub, cwd case vs MCP keys, path headroom, installPath, ssh config macOS-only options
+  doctor [--plugin NAME] [--claude-code V]   Claude Code version and the fixed quirks it still has, shell tools,
+                                   python3 stub, path headroom, installPath, ssh config macOS-only options
 
 harvestwright: d12-cwtfigo https://github.com/DozenTwelve/CWTFIGO tier - 2026-12-01 (doctor ssh_config)
 
@@ -23,6 +24,7 @@ import time
 
 BS = chr(92)
 CONTROL_OK = {9, 10, 13}
+STDOUT_ENCODING = getattr(sys.stdout, "encoding", None)  # as Python opened it; main() then switches stdout to UTF-8
 
 
 def out(obj, code=0):
@@ -323,6 +325,48 @@ def cmd_hidden_run(args):
 
 # ---------- doctor ----------
 
+# Quirks Claude Code has since fixed, each with the first version that has the fix (from its public changelog; the ones
+# marked in references/ were also run here). Older versions still have them.
+FIXED_IN = (
+    ("plugin-install-needs-reload", (2, 1, 339)),
+    ("edit-rewrites-mixed-line-ends", (2, 1, 339)),
+    ("bash-halves-backslashes", (2, 1, 340)),
+    ("mcp-servers-differ-by-path-spelling", (2, 1, 346)),
+    ("file-tools-decode-unicode-escapes", (2, 1, 349)),
+    ("long-sleep-refused", (2, 1, 349)),
+)
+
+
+def parse_version(text):
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)", text or "")
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def claude_code(env, run=subprocess.run):
+    """The version of the Claude Code this call runs in: the VS Code extension carries its own, so `claude --version` in a
+    shell can name another one. Empty when the caller is no Claude Code session."""
+    exe = env.get("CLAUDE_CODE_EXECPATH") or ""
+    m = re.search(r"claude-code-(\d+\.\d+\.\d+)", exe)
+    if m:
+        return {"version": m.group(1), "from": "the path in CLAUDE_CODE_EXECPATH"}
+    if not exe:
+        return {}
+    try:
+        r = run([exe, "--version"], capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    v = parse_version(r.stdout)
+    return {"version": ".".join(map(str, v)), "from": "CLAUDE_CODE_EXECPATH --version"} if v else {}
+
+
+def quirks_for(version):
+    """(still there, fixed) for a version string; an unknown version counts as an old one."""
+    v = parse_version(version)
+    row = lambda name, fixed: "%s (fixed in %s)" % (name, ".".join(map(str, fixed)))
+    old = [row(n, f) for n, f in FIXED_IN if v is None or v < f]
+    return old, [row(n, f) for n, f in FIXED_IN if v is not None and v >= f]
+
+
 def python3_stub():
     p = shutil.which("python3")
     if not p:
@@ -391,10 +435,15 @@ def installed_path(name, plugins_json):
 def cmd_doctor(args):
     home = os.path.expanduser("~")
     cwd = os.getcwd()
+    cc = {"version": args.claude_code, "from": "--claude-code"} if args.claude_code else claude_code(os.environ)
+    there, fixed = quirks_for(cc.get("version"))
     rep = {
+        "claude_code": cc or {"version": None, "from": "not run by Claude Code; quirks listed as for an old version"},
+        "quirks_there": there,
+        "quirks_fixed": fixed,
         "platform": sys.platform,
         "python": sys.version.split()[0],
-        "stdout_encoding": sys.stdout.encoding,
+        "stdout_encoding": STDOUT_ENCODING,
         "shells": {n: bool(shutil.which(n)) for n in ("bash", "pwsh", "powershell", "py")},
         "msys": bool(os.environ.get("MSYSTEM")),
         "python3": python3_stub(),
@@ -411,7 +460,7 @@ def cmd_doctor(args):
         warn.append("python3 is the Store stub: use python or py -3")
     if rep["path_headroom"] < 110:
         warn.append("cwd is deep: clones and builds here may pass 260 chars")
-    if rep["mcp_case"].get("case_mismatch_keys"):
+    if rep["mcp_case"].get("case_mismatch_keys") and any(q.startswith("mcp-servers-differ") for q in there):
         warn.append("MCP project key differs from cwd only by case: local MCP servers will not load")
     if rep["ssh_config"].get("unguarded"):
         warn.append("ssh config has macOS-only options (UseKeychain): ssh here exits 255; "
@@ -562,6 +611,7 @@ def main(argv=None):
     h.add_argument("command", nargs=argparse.REMAINDER)
     d = sub.add_parser("doctor")
     d.add_argument("--plugin")
+    d.add_argument("--claude-code", metavar="VERSION", help="list the quirks of this version, not of the running one")
     d.add_argument("--ssh-config", help="ssh config to check (default ~/.ssh/config)")
     a = sub.add_parser("automode", help="add, preview or remove Claude Code auto mode allow rules (run by the owner)")
     a.add_argument("action", choices=("list", "plan", "apply", "revert"))

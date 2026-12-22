@@ -6,8 +6,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "hooks"))
 import guards  # noqa: E402
 
-BS = chr(92)
-
 
 class KillTests(unittest.TestCase):
     def test_blocks_image_kills(self):
@@ -20,29 +18,22 @@ class KillTests(unittest.TestCase):
             self.assertIsNone(guards.kill_verdict(cmd), cmd)
 
 
-class HeredocTests(unittest.TestCase):
-    def test_warns(self):
-        cmd = "cat > a.py <<'EOF'" + chr(10) + "p = 'C:" + BS + BS + "x'" + chr(10) + "EOF"
-        self.assertIsNotNone(guards.heredoc_verdict(cmd))
-
-    def test_quiet_without_backslash(self):
-        cmd = "cat > a.py <<'EOF'" + chr(10) + "print(1)" + chr(10) + "EOF"
-        self.assertIsNone(guards.heredoc_verdict(cmd))
-
-    def test_quiet_for_non_python(self):
-        cmd = "cat > a.txt <<'EOF'" + chr(10) + "a" + BS + "b" + chr(10) + "EOF"
-        self.assertIsNone(guards.heredoc_verdict(cmd))
-
-
 class ShippedHooks(unittest.TestCase):
-    def test_kill_and_check_on_heredoc_off(self):
+    def test_kill_and_check_are_on(self):
         import json
         with open(os.path.join(HERE, "..", "hooks", "hooks.json")) as f:
             data = json.load(f)
         cmds = [h["command"] for ev in data["hooks"].values() for m in ev for h in m["hooks"]]
         self.assertTrue(any(c.endswith(" kill") for c in cmds))
         self.assertTrue(any(c.endswith(" check") for c in cmds))
-        self.assertFalse(any("heredoc" in c for c in cmds))
+        self.assertEqual(len(cmds), 2)
+
+    def test_an_old_copy_of_the_heredoc_hook_stays_silent(self):
+        # hooks.example.json offered it until 0.4.4; someone's own hooks.json may still call it
+        import subprocess
+        r = subprocess.run([sys.executable, guards.__file__, "heredoc"], input='{"tool_input": {"command": "cat <<E > a.py"}}',
+                           capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
 
 
 if __name__ == "__main__":

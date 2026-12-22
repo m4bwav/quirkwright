@@ -1,15 +1,57 @@
 # Research: quirkwright
 
-Findings behind [SKILL.md](SKILL.md). Newest first.
+Findings behind [SKILL.md](SKILL.md). Newest first. Changes are in [CHANGELOG.md](CHANGELOG.md), lessons in [LEARNINGS.md](LEARNINGS.md), runs in [TESTS.md](TESTS.md).
 
 ## Search plan
 
-1. Claude Code changelog and docs (code.claude.com/docs): Bash tool on Windows, PowerShell tool, `CLAUDE_CODE_GIT_BASH_PATH` and shell selection, Write/Edit escaping, Monitor and background tasks, plugin cache and `installed_plugins.json`.
-2. Claude Code GitHub issues: labels `platform:windows`; search "heredoc backslash", "CRLF", "unicode escape Write", "MSYS".
-3. Git for Windows release notes: MSYS path conversion, `core.longpaths`.
-4. Python docs "What's new": UTF-8 mode (PEP 686) default status on Windows, which would retire the cp1252 rule.
-5. Prior-art plugins for Windows agent hosts (an MSYS toolchain plugin covers path conversion in depth; link, do not copy).
-6. Re-run every volatile claim's repro in `evergreen.json` on the current harness.
+Subject:
+
+1. Git for Windows release notes: MSYS path conversion, `core.longpaths`.
+2. Python docs "What's new"; which Python the machines run (3.15 retires the cp1252 rule).
+
+Tooling:
+
+1. The Claude Code changelog since `last_checked`, read for: windows, git bash, powershell, backslash, heredoc, line ending, sleep, Monitor, stdin, plugin, reload, auto mode. It answers most of this unit.
+2. Its docs: tools-reference (Bash and PowerShell behaviour), auto-mode-config, plugins/cli-reference.
+3. Its issues with the label `platform:windows`, newest first.
+
+Practice:
+
+1. Plugins for Windows agent hosts (an MSYS toolchain plugin covers path conversion in depth; link, do not copy).
+
+Testing:
+
+1. Re-run every due repro in `evergreen.json` on the running version (`qw.py doctor` names it). A repro that no longer fails: find the version that fixed it, then add it to `FIXED_IN` in `scripts/qw.py`.
+
+## Findings
+
+### R-20261222-1 · 2026-12-22 · Claude Code fixed six Windows quirks between 2.1.339 and 2.1.349
+- Summary: Bash passes backslashes unchanged (2.1.340, 2026-12-08); Bash refuses commands whose backslashes a hook doubled (2.1.341); written unicode escapes stay as written in files, edits and commands (2.1.349, 2026-12-16); a long `sleep` runs and moves to the background at its time limit (2.1.349); open sessions load a newly installed plugin by themselves (2.1.339); Edit keeps mixed line ends (2.1.339); MCP servers no longer depend on how the folder is spelt (2.1.346). Also: long commands are no longer cut short (2.1.335 to 2.1.337, 2.1.354), and stopping a command stops the programs it started (2.1.336 to 2.1.352).
+- Track: tooling
+- Sources: https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md (2.1.281 to 2.1.355 read for Windows, shells, plugins, waiting and auto mode); own runs on 2.1.354: heredoc, Write, Edit, `sleep 130`
+- Magnitude: 0.6 (rule 1 was wrong on current versions)
+- Applied: C-012
+
+### R-20261222-2 · 2026-12-22 · What still holds on 2.1.354, and two notes that were wrong
+- Summary: re-ran the repros of [references](references/escapes.md). Still there: leading-slash rewriting, CRLF from Python text mode, cp1252 stdout, the MSYS pid in `$!`, `[IO.File]` against the start folder, `localhost` (2,030 to 2,070 ms per connection from Python and PowerShell; `curl` is not slowed). Wrong here: a call that reads stdin does not hang, it gets end of file at once; the Write tool keeps trailing spaces. New and open: a shell left in a folder deeper than 260 characters makes every later call fail (issue 111681).
+- Track: subject
+- Sources: own runs, Windows 11 26300, Git Bash, PowerShell 7.7.1, Python 3.14.6; https://github.com/anthropics/claude-code/issues/111681
+- Magnitude: 0.3
+- Applied: C-012
+
+### R-20261222-3 · 2026-12-22 · Auto mode gives the user four ways to allow a blocked action
+- Summary: a prompt after a block (2.1.347), `/permissions` under Recently blocked, naming the action and its target in the next message, and `/auto-mode-setup`, which drafts `autoMode.environment` and rules from recent sessions. The classifier reads `autoMode` from user settings only, may not count CLAUDE.md or memory as approval, and a `hard_deny` rule holds against the user's words. `/reload-plugins` over Remote Control is documented as unavailable.
+- Track: tooling
+- Sources: https://code.claude.com/docs/en/auto-mode-config (Review denials); https://code.claude.com/docs/en/plugins/cli-reference (reload-plugins)
+- Magnitude: 0.3
+- Applied: C-012
+
+### R-20261222-4 · 2026-12-22 · Python 3.15 is out and uses UTF-8 by default
+- Summary: 3.15.0 came out on 2026-10-09 (3.15.3 on 2026-12-08) with PEP 686: files and standard streams are UTF-8 unless told otherwise. The cp1252 rule now ends with 3.14, which most machines still run. Text mode still writes CRLF on Windows.
+- Track: subject
+- Sources: https://docs.python.org/3.15/whatsnew/3.15.html; https://endoflife.date/python
+- Magnitude: 0.2
+- Applied: C-012 (references/eol-encoding.md, python-host.md)
 
 ## R-002 · 2026-11-28 · prior art: relaunch wrapper
 - kitaekatt's relaunch-kit (github.com/kitaekatt/plugins-kit, plugins/relaunch-kit, MIT) wraps `claude` in a `clauder` launcher: the session asks for a restart through an MCP tool, and on exit the launcher relaunches with `--resume <session id>` (or a fresh session with a hand-off prompt), keeping user flags, skipping non-terminal and `-p` runs, and stopping after four restarts inside 20 s. Linked as the prior art for a real host restart; nothing copied.
@@ -17,7 +59,7 @@ Findings behind [SKILL.md](SKILL.md). Newest first.
 ## R-001 · 2026-11-15 · harvest and prior art
 - 45 lessons harvested from one owner's agent memory and skills; 22 eval cases written; bare baseline 14 fail, 3 pass, 5 not run.
 - Prior art: no plugin covers the Claude Code tool-level quirks (heredoc, Write decoding, `$!`); an existing Windows toolchain plugin covers MSYS path conversion and is linked rather than duplicated.
-- Python 3.15 is due to make UTF-8 mode the default (PEP 686); recheck L-006 on that release.
+- Python 3.15 was due to make UTF-8 mode the default (PEP 686); see R-20261222-4.
 
 ### R-20261219-1 · 2026-12-19 · QuoteBench: How Matched Scores Can Hide Command-Path Failures
 - Summary: 56 tasks show agent Bash failures often come from serialization and reparsing after generation; escaping at the interpolation point fixes them. For quirkwright: supports pass-by-file and heredoc rules for shell quoting.

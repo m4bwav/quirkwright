@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""quirkwright hooks (shipped OFF; see hooks/README.md).
+"""quirkwright hooks (see hooks/README.md).
 
   guards.py kill      PreToolUse Bash|PowerShell: refuse kills by image name of python/node
-  guards.py heredoc   PreToolUse Bash: warn when a heredoc writes a .py file holding a backslash
   guards.py check     PostToolUse Write|Edit: run qw.py check on the written file, report damage
 
 Reads the hook JSON on stdin. Exit 2 with a message on stderr blocks (kill only);
-the others never block and print JSON with additionalContext.
+the check never blocks and prints JSON with additionalContext.
 """
 import json
 import os
@@ -14,7 +13,6 @@ import re
 import subprocess
 import sys
 
-BS = chr(92)
 KILL_PATTERNS = [
     r"taskkill\b[^|;&]*(/|//|-)im\s+\"?(python|pythonw|py|node)(\.exe)?",
     r"Stop-Process\b[^|;&]*-Name\s+\"?(python|pythonw|py|node)",
@@ -27,19 +25,6 @@ def kill_verdict(cmd):
         if re.search(p, cmd, re.IGNORECASE):
             return ("quirkwright: refused a kill by image name; it ends other sessions' jobs and servers. "
                     "Find the pid with qw.py pid \"<full command>\" and kill that pid.")
-    return None
-
-
-def heredoc_verdict(cmd):
-    m = re.search(r"<<-?\s*['\"]?(\w+)['\"]?", cmd)
-    if not m:
-        return None
-    if not re.search(r"\.py\b|python", cmd):
-        return None
-    body = cmd[m.end():]
-    if BS in body:
-        return ("quirkwright: this heredoc carries backslashes into Python; the Bash tool halves them. "
-                "Write the file with the Write tool, or build backslashes with chr(92).")
     return None
 
 
@@ -59,10 +44,6 @@ def main(argv):
         if msg:
             sys.stderr.write(msg + "\n")
             return 2
-    elif mode == "heredoc":
-        msg = heredoc_verdict(ti.get("command") or "")
-        if msg:
-            emit("PreToolUse", msg)
     elif mode == "check":
         path = ti.get("file_path")
         if path and os.path.isfile(path):
