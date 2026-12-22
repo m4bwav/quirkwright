@@ -4,15 +4,16 @@
 
 Rules and checks for AI coding agents running on a Windows host. Agents are mostly trained on Linux transcripts, so they trip over what Git Bash, the PowerShell tool, the file tools and Windows processes actually do: an argument such as `/rerun` turned into a folder path, a file quietly saved with CRLF, `$!` that is not the Windows pid, a wait loop that never sees the job fail.
 
-quirkwright is one skill plus a small standard-library script, `qw.py`. Each rule in it failed for a bare model on a clean run before it went in; rules the model already follows are folded into one line so they cost almost nothing.
+quirkwright is one skill plus a small standard-library script, `qw.py`. The first three rules failed for a bare model on a clean run before they went in; what the model already does right is folded into one line so it costs almost nothing. The rules on reloading plugins and on auto mode come from real sessions that went wrong.
 
 ## What you get
 
-- **The skill** ([SKILL.md](skills/quirkwright/SKILL.md)): four short rules, with references loaded only when a rule applies (escapes, line endings and encoding, processes, waits, paths, plugins).
+- **The skill** ([SKILL.md](skills/quirkwright/SKILL.md)): six short rules, with references loaded only when a rule applies (escapes, line endings and encoding, processes, waits, paths, plugins, auto mode, Python on Windows).
 - **`qw.py`** ([Python 3.9+](https://github.com/m4bwav/quirkwright/wiki/Install-Python), no dependencies, one JSON object out):
   - `check <files> [--expect-eol lf]`: CR bytes, control bytes, BOM, half-decoded escapes in what was just written.
   - `pid "<command>"`: real Windows pids for a command line, with start times, wait loops set aside.
   - `wait <log> --done RE --fail RE --deadline S`: waits on a log and stops on failure or deadline, never forever.
+  - `hidden-run -- <cmd>`: runs a command on a hidden desktop, so a test that opens windows never takes the focus.
   - `automode list|plan|apply|revert [presets|all] [--rule TEXT] [--apply]`: Claude Code auto mode allow rules for the owner to run (an agent in auto mode cannot): presets for the false blocks seen most, dry run unless `--apply`, backup first, tagged rules that `revert` removes.
   - `doctor [--plugin NAME] [--claude-code VERSION]`: the Claude Code version it runs in and which since-fixed quirks that version still has, live shells, the `python3` Store stub, path headroom, stdout encoding, a plugin's installed version.
 - **Hooks** ([hooks/](hooks/README.md)): refuse a kill by image name and byte-check every Write and Edit (warns only).
