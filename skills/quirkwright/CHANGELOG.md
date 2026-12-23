@@ -2,6 +2,11 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first. Findings are in [RESEARCH.md](RESEARCH.md), lessons in [LEARNINGS.md](LEARNINGS.md), runs in [TESTS.md](TESTS.md).
 
+## C-014 · 2026-12-23 · 0.5.2 · program paths, time limits and lost CRs
+- [references/escapes.md](references/escapes.md): cmd.exe and a program path with forward slashes; the variable that hides programs in the current folder. The advice "forward slashes in paths" names both as exceptions, here and in rule 1.
+- [references/processes.md](references/processes.md): a Python time limit ends only the first process. [references/eol-encoding.md](references/eol-encoding.md): `sed`, `awk` and `grep` of Git Bash drop every CR and then say that there was none.
+- because: R-20261223-1. Four traps that cost work in one week: a tool that would not start, 150 GB held for two hours, two whole-file diffs, and a check that said the file was clean.
+
 ## C-013 · 2026-12-22 · 0.5.1 · the help explains every command
 - `--help` explains `check`, `pid`, `wait` and `doctor`. A test fails when a command has no such line.
 - because: `--help` is what an agent reads first, and it printed bare names there, so what a command does had to be guessed or read from the source.

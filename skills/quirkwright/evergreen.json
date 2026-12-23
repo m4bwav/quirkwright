@@ -175,6 +175,14 @@
       "checked": "2026-12-22",
       "recheck_days": 30,
       "repro": "gh issue view 111681 -R anthropics/claude-code --json state"
+    },
+    {
+      "claim": "Claude Code's shells set NoDefaultCurrentDirectoryInExePath=1, so a program in the current folder is not found by its bare name",
+      "harness": "claude-code 2.1.354 (VS Code extension)",
+      "shell": "any",
+      "checked": "2026-12-23",
+      "recheck_days": 60,
+      "repro": "cmd //c run.cmd beside a run.cmd; env | grep -i NoDefaultCurrent"
     }
   ],
   "contradiction": null,
@@ -201,8 +209,8 @@
   ],
   "counts": {
     "learnings": 18,
-    "changes": 12,
-    "research": 7,
+    "changes": 14,
+    "research": 8,
     "tests": 2
   },
   "consolidate_every": 25,
