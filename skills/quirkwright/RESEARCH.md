@@ -25,6 +25,13 @@ Testing:
 
 ## Findings
 
+### R-20261223-2 · 2026-12-23 · Four things that work on Linux and fail in a Windows test run
+- Summary: opencode, a coding agent in TypeScript, keeps a list of what failed only on its Windows CI: a rename onto a file that another process held open, a shutdown handler that never ran, a port that was taken again when a test bound it to prove that the server was gone, and a temporary folder named `RUNNER~1`. All four were tried here with Python and Node and hold. One goes further: a bind on `0.0.0.0` succeeds beside a server on `127.0.0.1`, so a trial bind is wrong in both directions.
+- Track: subject
+- Sources: https://github.com/anomalyco/opencode at 0ba8cb0 (MIT), `.opencode/skills/unit-tests/SKILL.md`, Windows-only failures; own runs
+- Magnitude: 0.2
+- Applied: [references/paths.md](references/paths.md), [references/processes.md](references/processes.md)
+
 ### R-20261223-1 · 2026-12-23 · Four quirks of the shells under the Bash tool, measured
 - Program paths, 15 ways to name a program, each with and without `NoDefaultCurrentDirectoryInExePath`: through cmd.exe a relative path with `/` fails either way, bare or with `./`; backslashes, double quotes and a full path with `/` work. With the variable set, a bare `run.cmd` fails through cmd.exe and without a shell, and so does `venv/Scripts/python.exe` without a shell; `./` or `.\` helps. The variable is set in the shells of the VS Code extension 2.1.354 and in no process started outside. In the transcripts of 45 days three sessions ran into this in ordinary work: `cmd //c start.cmd`, a batch file that calls `run.cmd` by its bare name, and a test command that starts with `../`.
 - npm runs a script as `cmd /d /s /c "..."`, which takes off the quotes when the script starts with one: `"venv/Scripts/python.exe" one.py` fails, with `call` before it or after another command it works.
