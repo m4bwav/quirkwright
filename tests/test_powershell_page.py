@@ -53,6 +53,17 @@ class PowerShellPage(unittest.TestCase):
             stop = "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true\n"
             self.assertEqual(self.script("pwsh", stop + fail + "\nexit 0").returncode, 1)
 
+    def test_select_first_loses_the_code_and_a_variable_keeps_it(self):
+        self.env["MANY"] = self.file("many.py", "import sys\nfor i in range(200): print('line', i)\nsys.exit(int(sys.argv[1]))")
+        ok = 'cmd /c "exit 0"\n'
+        for shell in SHELLS:
+            for code in (7, 0):
+                with self.subTest(shell=shell, code=code):
+                    done = self.script(shell, f"{ok}$out = & $env:PY $env:MANY {code}; $code = $LASTEXITCODE\n$out | Select-Object -First 5\nexit $code")
+                    self.assertEqual((done.returncode, len(done.stdout.split("\n")) - 1), (code, 5), done.stderr)
+        if "pwsh" in SHELLS:  # 5.1 gives 7 or -1 at random, so only 7 can be held to a number
+            self.assertEqual(self.script("pwsh", ok + "& $env:PY $env:MANY 7 | Select-Object -First 5\nexit $LASTEXITCODE").returncode, 0)
+
     def test_command_turns_every_failure_into_1(self):
         for shell in SHELLS:
             for text, want in (('cmd /c "exit 7"', 1), ('cmd /c "exit 7"; exit $LASTEXITCODE', 7)):
@@ -80,11 +91,13 @@ class PowerShellPage(unittest.TestCase):
                 out = self.script(shell, back % (AT, "") + "@{a=@{b=@{c=@{d=1}}}} | ConvertTo-Json -Compress -WarningAction SilentlyContinue\n"
                                   "@{a=@{b=@{c=@{d=1}}}} | ConvertTo-Json -Compress -Depth 20\n@(7) | ConvertTo-Json\n"
                                   "ConvertTo-Json -Compress -InputObject @(7)\n"
+                                  "$l = New-Object 'System.Collections.Generic.List[object]'; $l.Add(7); ConvertTo-Json -Compress -InputObject $l.ToArray()\n"
+                                  "try { ConvertTo-Json -InputObject @($l) -ErrorAction Stop } catch { 'refused' }\n"
                                   "if ($PSVersionTable.PSVersion -ge [version]'7.5') { " + back.strip() % (AT, " -DateKind String") + " }").stdout.split("\n")
                 self.assertEqual(AT in out[0], shell != "pwsh")
                 self.assertNotIn('"d":1', out[1])
-                self.assertEqual(out[2:5], ['{"a":{"b":{"c":{"d":1}}}}', "7", "[7]"])
-                self.assertTrue(not out[5] or AT in out[5], out)
+                self.assertEqual(out[2:7], ['{"a":{"b":{"c":{"d":1}}}}', "7", "[7]", "[7]", "refused"])
+                self.assertTrue(not out[7] or AT in out[7], out)
 
 
 if __name__ == "__main__":
