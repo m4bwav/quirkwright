@@ -25,6 +25,17 @@ Testing:
 
 ## Findings
 
+### R-20261223-1 · 2026-12-23 · Four quirks of the shells under the Bash tool, measured
+- Program paths, 15 ways to name a program, each with and without `NoDefaultCurrentDirectoryInExePath`: through cmd.exe a relative path with `/` fails either way, bare or with `./`; backslashes, double quotes and a full path with `/` work. With the variable set, a bare `run.cmd` fails through cmd.exe and without a shell, and so does `venv/Scripts/python.exe` without a shell; `./` or `.\` helps. The variable is set in the shells of the VS Code extension 2.1.354 and in no process started outside. In the transcripts of 45 days three sessions ran into this in ordinary work: `cmd //c start.cmd`, a batch file that calls `run.cmd` by its bare name, and a test command that starts with `../`.
+- npm runs a script as `cmd /d /s /c "..."`, which takes off the quotes when the script starts with one: `"venv/Scripts/python.exe" one.py` fails, with `call` before it or after another command it works.
+- Time limit of 2 s on a program of 12 s, twelve ways to start it, Python 3.14 on Windows: `subprocess.run` came back after 12.1 s where output was captured through a shell, npm or a program's child, and after 2.0 s with the program still running where it was not. Ended in time: a program started from a list that starts no others, `py`, a venv's python. `taskkill /T` right after the limit ended all but a program whose parent had ended (12.2 s); a job object ended all twelve in 2.0 to 2.1 s. On Linux the call is back in time, and the program goes on all the same.
+- `timeout` of Git Bash (coreutils 8.32): eight forms end the whole tree, `-s KILL` leaves the child running.
+- CR: 3 of 3 lost with `sed`, `sed -i`, `awk`, `grep`; kept with `sed -b`, `awk -v BINMODE=3`, `grep -U`, `perl -pi`, `cat`, `head`, `sort`, `tr`, `cut`, `uniq`. In 45 days of transcripts `sed -i` was called 4,884 times, 9 times with `-b`; about 4% of the files it named are CRLF or mixed in git.
+- Track: subject
+- Sources: own runs, Windows 11 26300, Git for Windows 2.55, Python 3.14.6; https://github.com/anthropics/claude-code/issues/69227
+- Magnitude: 0.3
+- Applied: C-014
+
 ### R-20261222-1 · 2026-12-22 · Claude Code fixed six Windows quirks between 2.1.339 and 2.1.349
 - Summary: Bash passes backslashes unchanged (2.1.340, 2026-12-08); Bash refuses commands whose backslashes a hook doubled (2.1.341); written unicode escapes stay as written in files, edits and commands (2.1.349, 2026-12-16); a long `sleep` runs and moves to the background at its time limit (2.1.349); open sessions load a newly installed plugin by themselves (2.1.339); Edit keeps mixed line ends (2.1.339); MCP servers no longer depend on how the folder is spelt (2.1.346). Also: long commands are no longer cut short (2.1.335 to 2.1.337, 2.1.354), and stopping a command stops the programs it started (2.1.336 to 2.1.352).
 - Track: tooling

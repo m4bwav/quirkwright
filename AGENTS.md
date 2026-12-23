@@ -1,6 +1,6 @@
 # AGENTS.md: quirkwright
 
-Claude Code plugin (one skill) with Windows host rules for coding agents.
+Agent plugin (one skill) with Windows host rules for coding agents.
 
 - Layout: `.claude-plugin/plugin.json`; `skills/quirkwright/` (SKILL.md hub, references/, scripts/qw.py, evals/, evergreen files); `hooks/` (kill guard and byte check); `tests/`.
 - Before committing: `python -m unittest discover -s tests` with `QUIRKWRIGHT_HOME` pointing at the private sidecar so the leak test uses the full term list.
