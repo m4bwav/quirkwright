@@ -2,6 +2,10 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first. Findings are in [RESEARCH.md](RESEARCH.md), lessons in [LEARNINGS.md](LEARNINGS.md), runs in [TESTS.md](TESTS.md).
 
+## C-013 · 2026-12-22 · 0.5.1 · the help explains every command
+- `--help` explains `check`, `pid`, `wait` and `doctor`. A test fails when a command has no such line.
+- because: `--help` is what an agent reads first, and it printed bare names there, so what a command does had to be guessed or read from the source.
+
 ## C-012 · 2026-12-22 · 0.5.0 · a quirk belongs to versions
 - Rule 1 no longer says "no backslashes through a heredoc": Claude Code 2.1.340 passes them unchanged, 2.1.349 keeps written unicode escapes. Older versions keep the old advice. Rules 2, 3, 5 and 6 follow what changed upstream: no stdin instead of a hang, a deep folder that ends the session, installed plugins that load by themselves, four ways for the user to allow a blocked action.
 - `qw.py doctor` names the Claude Code version it runs in (`CLAUDE_CODE_EXECPATH`; the VS Code extension carries its own) and which of six since-fixed quirks that version still has; `--claude-code VERSION` asks about another one. It also reported stdout as UTF-8 always, because it switched the encoding before reading it; now it names what Python chose.
