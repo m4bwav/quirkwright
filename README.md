@@ -10,7 +10,7 @@ quirkwright is one skill plus a small standard-library script, `qw.py`. The firs
 
 - **The skill** ([SKILL.md](skills/quirkwright/SKILL.md)): six short rules, with references loaded only when a rule applies (escapes, line endings and encoding, processes, waits, paths, plugins, auto mode, Python on Windows).
 - **`qw.py`** ([Python 3.9+](https://github.com/m4bwav/quirkwright/wiki/Install-Python), no dependencies, one JSON object out):
-  - `check <files> [--expect-eol lf]`: CR bytes, control bytes, BOM, half-decoded escapes in what was just written.
+  - `check <files> [--expect-eol lf]`: CR bytes, control bytes, BOM, half-decoded escapes in what was just written; in Python and JavaScript also a command handed to `bash -c` as an argument, where Git Bash halves the backslashes.
   - `pid "<command>"`: real Windows pids for a command line, with start times, wait loops set aside.
   - `wait <log> --done RE --fail RE --deadline S`: waits on a log and stops on failure or deadline, never forever.
   - `hidden-run -- <cmd>`: runs a command on a hidden desktop, so a test that opens windows never takes the focus.

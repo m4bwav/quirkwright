@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -33,6 +34,44 @@ class EveryCommandHasAHelpLine(unittest.TestCase):
             self.assertGreater(len(names), 2)
             for name in names:
                 self.assertRegex(part, r"(?m)^    %s(?: \([^)]*\))?(?:  +\S| *\n {10,}\S)" % re.escape(name), name)
+
+
+class ShellArgument(unittest.TestCase):
+    def lines(self, text):
+        return qw.shell_arg_lines(text)
+
+    def test_a_command_that_can_lose_a_backslash_is_named(self):
+        for text in ('subprocess.run(["bash", "-c", cmd])', "run([BASH, '-lc', line + ' 2>&1'])", 'Popen([git_bash, "-c", "{ " + x + "; }"])',
+                     'run(["C:/Program Files/Git/bin/bash.exe", "-c",\n     command])', "spawn('bash', ['-c', cmd])".replace("'bash', [", "'bash', "),
+                     r"""run(["sh", "-c", r"printf 'a\\b'"])""", 'run(["/bin/sh", "-c", f"{x}\\n"])'):
+            self.assertEqual(self.lines("\n" + text), [2], text)
+
+    def test_what_is_safe_is_quiet(self):
+        for text in ('run(["bash", "-c", "echo ok"])', 'run(["bash", "-s"], input=cmd)', "run(['bash', '-c', 'eval \"$CMD\"'], env=env)",
+                     'run(["bash", "x.sh"])', 'run(["python", "-c", code])', 'run([sys.executable, "-c", code])', "# bash -c is fine here", '# run(["bash", "-c", cmd]) was wrong'):
+            self.assertEqual(self.lines(text), [], text)
+
+    def test_check_names_it_in_sources_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, code in (("a.py", 1), ("a.md", 0)):
+                p = os.path.join(d, name)
+                with open(p, "wb") as f:
+                    f.write(b'run(["bash", "-c", cmd])\n')
+                got, r = run(["check", p])
+                self.assertEqual(got, code)
+            self.assertNotIn("fix", r["files"][p])
+
+    @unittest.skipUnless(os.name == "nt", "Git Bash on Windows")
+    def test_the_quirk_is_still_there_and_the_two_ways_round_it_hold(self):
+        bash = os.path.join(os.environ.get("ProgramFiles", ""), "Git", "bin", "bash.exe")
+        if not os.path.isfile(bash):
+            self.skipTest("no Git Bash in the usual folder")
+        cmd = "printf %s 'a" + chr(92) * 2 + "b'"
+        def got(argv, **more):
+            return subprocess.run([bash, *argv], capture_output=True, **more).stdout.count(b"\\")
+        self.assertEqual(got(["-c", cmd]), 1, "Git Bash no longer halves backslashes: drop the row and the check")
+        self.assertEqual(got(["-s"], input=cmd.encode()), 2)
+        self.assertEqual(got(["-c", 'eval "$CMD"'], env=dict(os.environ, CMD=cmd)), 2)
 
 
 class CheckTests(unittest.TestCase):

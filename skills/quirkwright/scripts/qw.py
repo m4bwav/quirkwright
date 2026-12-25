@@ -72,6 +72,25 @@ def check_bytes(data):
     }
 
 
+# harvestwright: freehand-windows-shell https://github.com/microsoft/FreeHand/blob/main/src/freehand/runtime/osutil.py tier - 2026-12-25
+# bash -c with the command in a list of arguments: Git Bash takes its command line apart by rules of its own and makes one
+# backslash of two. A literal without a backslash is safe; a variable can hold anything.
+SHELL_ARG = re.compile(r"""(?ix)(?:["'][^"'\n]*\b(?:ba)?sh(?:\.exe)?["'] | \b\w*(?:bash|shell)\w*) \s*,\s* ["']-l?c["'] \s*,\s*
+                           (?P<cmd>[rbuf]{0,2}(?P<q>["'])(?:\\.|(?!(?P=q)).)*(?P=q) \s*[,\]] | )""")
+SHELL_ARG_FIX = ("Git Bash halves doubled backslashes in a command given as an argument: pass it on stdin "
+                 "(bash -s) or in an environment variable (bash -c 'eval \"$CMD\"')")
+
+
+def shell_arg_lines(text):
+    """Lines of a Python or JavaScript source that hand a command with a backslash, or an unknown one, to bash -c."""
+    found = []
+    for m in SHELL_ARG.finditer(text):
+        before = text[text.rfind("\n", 0, m.start()) + 1:m.start()].lstrip()
+        if (not m["cmd"] or "\\" in m["cmd"]) and not before.startswith(("#", "//")):
+            found.append(text.count("\n", 0, m.start()) + 1)
+    return found
+
+
 def cmd_check(args):
     results = {}
     bad = False
@@ -86,6 +105,11 @@ def cmd_check(args):
         r = check_bytes(data)
         if args.expect_eol and r["eol"] not in ("none", args.expect_eol):
             r["issues"].append("eol-not-" + args.expect_eol)
+        if p.lower().endswith((".py", ".js", ".mjs", ".cjs", ".ts")):
+            at = shell_arg_lines(data.decode("utf-8", errors="replace"))
+            if at:
+                r["issues"].append("bash-c-argument")
+                r.update(bash_c_lines=at[:20], fix=SHELL_ARG_FIX)
         results[p] = r
         bad = bad or bool(r["issues"])
     return out({"ok": not bad, "files": results}, 1 if bad else 0)

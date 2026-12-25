@@ -51,10 +51,11 @@ def main(argv):
             r = subprocess.run([sys.executable, hw, "check", path], capture_output=True, text=True, encoding="utf-8")
             if r.returncode == 1:
                 try:
-                    issues = json.loads(r.stdout)["files"][path].get("issues", [])
+                    row = json.loads(r.stdout)["files"][path]
                 except (ValueError, KeyError):
-                    issues = ["unreadable"]
-                emit("PostToolUse", "quirkwright: %s has %s; fix before relying on it." % (path, ", ".join(issues)))
+                    row = {"issues": ["unreadable"]}
+                fix = " Line %s: %s." % (", ".join(map(str, row["bash_c_lines"])), row["fix"]) if row.get("fix") else ""
+                emit("PostToolUse", "quirkwright: %s has %s; fix before relying on it.%s" % (path, ", ".join(row.get("issues", [])), fix))
     return 0
 
 

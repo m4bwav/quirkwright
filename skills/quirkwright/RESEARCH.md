@@ -25,6 +25,14 @@ Testing:
 
 ## Findings
 
+### R-20261225-1 · 2026-12-25 · How FreeHand runs Git Bash, and what a junction does to Git
+
+- Source: https://github.com/microsoft/FreeHand at 0971815 (MIT), src/freehand/runtime/osutil.py (bash_argv, find_bash, popen) and safepath.py.
+- It never passes the command as an argument on Windows: the command travels in an environment variable, or in a file above 30,000 characters, and bash evaluates it. Reproduced: with `bash -c` and `-lc` 9 of 11 commands with a backslash arrived changed, through stdin, a script file or a variable none did (Git for Windows 2.55, both bash.exe files).
+- Also there and known here already: a job object entered while the program is suspended, a lock far behind the end of the file, a retried replace, the WSL launcher that is also called bash.exe.
+- Junctions, measured on Git for Windows 2.55: `restore .`, `checkout -- .` and `reset --hard` wrote through one, `add -A` took in the files behind it.
+- Applied: C-015
+
 ### R-20261223-2 · 2026-12-23 · Four things that work on Linux and fail in a Windows test run
 - Summary: opencode, a coding agent in TypeScript, keeps a list of what failed only on its Windows CI: a rename onto a file that another process held open, a shutdown handler that never ran, a port that was taken again when a test bound it to prove that the server was gone, and a temporary folder named `RUNNER~1`. All four were tried here with Python and Node and hold. One goes further: a bind on `0.0.0.0` succeeds beside a server on `127.0.0.1`, so a trial bind is wrong in both directions.
 - Track: subject
