@@ -46,6 +46,8 @@ class ShellArgument(unittest.TestCase):
                      r"""run(["sh", "-c", r"printf 'a\\b'"])""", 'run(["/bin/sh", "-c", f"{x}\\n"])', 'run(["bash", "-c", f"cd {d} && {cmd}"])',
                      "run(('bash', '-ec', cmd))", 'run(["bash", "--norc", "-e", "-c", cmd])', 'run(["bash", "-o", "pipefail", "-c", cmd])', 'run([shutil.which("bash"), "-c", cmd])',
                      'run(["bash"] + ["-c", cmd])', """run(f"bash -c '{cmd}'", shell=True)""", """os.system("bash -c '" + cmd + "'")""", 'execSync(`bash -c "${cmd}"`)',
+                     'run([os.environ["GIT_BASH"], "-c", cmd])', 'run([str(BASH_EXE), "-c", cmd])', 'x = "#"; run(["bash", "-c", cmd])', "x = 'it is // here'; spawn('bash', ['-c', cmd])",
+                     'run(["bash",  # Git Bash\n     "-c", cmd])',
                      'run(["bash", "-c", "grep a' + chr(92) * 4 + 'b f"])'):
             self.assertEqual(self.lines("\n" + text), [2], text)
 
@@ -53,7 +55,9 @@ class ShellArgument(unittest.TestCase):
         for text in ('run(["bash", "-c", "echo ok"])', 'run(["bash", "-s"], input=cmd)', "run(['bash', '-c', 'eval \"$CMD\"'], env=env)", "spawn('bash', ['-c', 'echo ok'])", "push(x, '-c', y)",
                      'run(["bash", "x.sh"])', 'run(["python", "-c", code])', 'run([sys.executable, "-c", code])', "# bash -c is fine here", '# run(["bash", "-c", cmd]) was wrong',
                      'run(["docker", "exec", "box", "bash", "-c", cmd])', "spawn('wsl', ['bash', '-lc', cmd])", 'run([powershell, "-c", cmd])', """run(["bash", "-c", "printf 'a\\nb'"])""",
-                     '"""Never.\n\n    run(["bash", "-c", cmd])\n"""\nx = 1', "/*\n * spawn('bash', ['-c', cmd])\n */", 'print("bash -c {x}")'):
+                     '"""Never.\n\n    run(["bash", "-c", cmd])\n"""\nx = 1', "/*\n * spawn('bash', ['-c', cmd])\n */", 'print("bash -c {x}")',
+                     'x = 1  # was: run(["bash", "-c", cmd])', "x()  // was: spawn('bash', ['-c', cmd])", 'p.add_argument("--bash", "-c", dest="cmd")', 'run(["podman-compose", "exec", "web", "sh", "-c", cmd])',
+                     '''help="like run(['bash', '-c', cmd])"'''):
             self.assertEqual(self.lines(text), [], text)
 
     def test_the_end_of_one_string_is_not_the_start_of_a_docstring(self):

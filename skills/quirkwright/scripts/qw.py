@@ -79,14 +79,14 @@ def check_bytes(data):
 # bash -c with the command in a list of arguments: Git Bash takes its command line apart by rules of its own and makes one
 # backslash of two. A literal without a backslash is safe; a variable can hold anything.
 # Python puts the program into the list, Node's spawn before it: spawn("bash", ["-c", command]).
-SHELL_ARG = re.compile(r"""(?ix)(?:["'][^"'\n]*\b(?:ba)?sh(?:\.exe)?["'] (?:\s*\))? | \b(?!\w*(?:powershell|pwsh))\w*(?:bash|shell)\w* | \bsh)
-                           \s* (?: , \s* (?:\[\s*)? | \]\s*\+\s*\[\s* )
+SHELL_ARG = re.compile(r"""(?ix)(?:["'](?!-)[^"'\n]*\b(?:ba)?sh(?:\.exe)?["'] (?:\s*\))? | \b(?!\w*(?:powershell|pwsh))\w*(?:bash|shell)\w* (?:["']\s*\])? \)* | \bsh)
+                           \s* (?: , (?:\s*(?:\#|//)[^\n]*\n)? \s* (?:\[\s*)? | \]\s*\+\s*\[\s* )
                            (?:["'](?:--?[\w-]+|pipefail)["'] \s*,\s*)*? ["']-[a-z]*c["'] \s*,\s*
                            (?P<cmd>[rbuf]{0,2}(?P<q>\"\"\"|\'\'\'|["'`])(?:\\.|(?!(?P=q))[\s\S])*(?P=q) \s*[,\])] | )""")
 # The same in one string for a shell: os.system("bash -c ..."), execSync(`bash -c "${cmd}"`)
 SHELL_LINE = re.compile(r"""(?ix)\b(?:system|popen|exec(?:Sync)?|run|call|check_call|check_output|getoutput) \(\s*
                             (?P<cmd>[rbuf]{0,2}["'`][^\n]*?\b(?:ba)?sh(?:\.exe)?["']?\s+(?:-[\w-]+\s+)*?-[a-z]*c\s[^\n]*)""")
-ELSEWHERE = re.compile(r"""["'](?:docker|podman|wsl|ssh|kubectl)(?:\.exe)?["']""", re.I)  # a bash that no Git Bash starts
+ELSEWHERE = re.compile(r"""["'][\w-]*(?:docker|podman|wsl|ssh|kubectl)[\w-]*(?:\.exe)?["']""", re.I)  # a bash that no Git Bash starts
 SHELL_ARG_FIX = ("Git Bash halves doubled backslashes in a command given as an argument: pass it on stdin "
                  "(bash -s) or in an environment variable (bash -c 'eval \"$CMD\"')")
 
@@ -113,6 +113,18 @@ def not_code(text):
     return lines
 
 
+def in_words(before):
+    """Is the end of this piece of a line inside a comment or a string that was opened on it?"""
+    quote = ""
+    for m in re.finditer(r"""\\.|["'`]|(?:^|(?<=\s))(?:\#|//)""", before):
+        if m[0] in ("#", "//"):
+            if not quote:
+                return True
+        elif m[0][0] != "\\":
+            quote = "" if quote == m[0] else quote or m[0]
+    return bool(quote)
+
+
 def shell_arg_lines(text):
     """Lines of a Python or JavaScript source that hand a command with a doubled backslash, or an unknown one, to bash -c."""
     found, skip = set(), not_code(text)
@@ -122,9 +134,11 @@ def shell_arg_lines(text):
             if line in skip:
                 continue
             before = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
+            if re.match(r"""\w+["']""", m[0]):  # os.environ["GIT_BASH"]: the match begins inside the quotes
+                before = before[:-1]
             call = text[max(text.rfind("(", 0, m.start()), m.start() - 300, 0):m.start()]
             joined = rx is SHELL_LINE and re.search(r"""["'`]\s*\+""", m["cmd"])
-            if (joined or may_lose(m["cmd"])) and not re.match(r"\s*(?:#|//)", before) and not ELSEWHERE.search(call):
+            if (joined or may_lose(m["cmd"])) and not in_words(before) and not ELSEWHERE.search(call):
                 found.add(line)
     return sorted(found)
 
@@ -143,7 +157,7 @@ def cmd_check(args):
         r = check_bytes(data)
         if args.expect_eol and r["eol"] not in ("none", args.expect_eol):
             r["issues"].append("eol-not-" + args.expect_eol)
-        if p.lower().endswith((".py", ".js", ".mjs", ".cjs", ".ts")):
+        if p.lower().endswith((".py", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx")):
             at = shell_arg_lines(data.decode("utf-8", errors="replace"))
             if at:
                 r["issues"].append("bash-c-argument")
