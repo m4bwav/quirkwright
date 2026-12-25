@@ -42,12 +42,12 @@ class ShellArgument(unittest.TestCase):
 
     def test_a_command_that_can_lose_a_backslash_is_named(self):
         for text in ('subprocess.run(["bash", "-c", cmd])', "run([BASH, '-lc', line + ' 2>&1'])", 'Popen([git_bash, "-c", "{ " + x + "; }"])',
-                     'run(["C:/Program Files/Git/bin/bash.exe", "-c",\n     command])', "spawn('bash', ['-c', cmd])".replace("'bash', [", "'bash', "),
+                     'run(["C:/Program Files/Git/bin/bash.exe", "-c",\n     command])', "spawn('bash', ['-c', cmd])", "run(process.env.BASH || 'bash', ['-c', `x ${y}`], o)", 'run([SH, "-c", text])',
                      r"""run(["sh", "-c", r"printf 'a\\b'"])""", 'run(["/bin/sh", "-c", f"{x}\\n"])'):
             self.assertEqual(self.lines("\n" + text), [2], text)
 
     def test_what_is_safe_is_quiet(self):
-        for text in ('run(["bash", "-c", "echo ok"])', 'run(["bash", "-s"], input=cmd)', "run(['bash', '-c', 'eval \"$CMD\"'], env=env)",
+        for text in ('run(["bash", "-c", "echo ok"])', 'run(["bash", "-s"], input=cmd)', "run(['bash', '-c', 'eval \"$CMD\"'], env=env)", "spawn('bash', ['-c', 'echo ok'])", "push(x, '-c', y)",
                      'run(["bash", "x.sh"])', 'run(["python", "-c", code])', 'run([sys.executable, "-c", code])', "# bash -c is fine here", '# run(["bash", "-c", cmd]) was wrong'):
             self.assertEqual(self.lines(text), [], text)
 

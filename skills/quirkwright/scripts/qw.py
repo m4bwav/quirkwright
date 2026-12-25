@@ -75,7 +75,8 @@ def check_bytes(data):
 # harvestwright: freehand-windows-shell https://github.com/microsoft/FreeHand/blob/main/src/freehand/runtime/osutil.py tier - 2026-12-25
 # bash -c with the command in a list of arguments: Git Bash takes its command line apart by rules of its own and makes one
 # backslash of two. A literal without a backslash is safe; a variable can hold anything.
-SHELL_ARG = re.compile(r"""(?ix)(?:["'][^"'\n]*\b(?:ba)?sh(?:\.exe)?["'] | \b\w*(?:bash|shell)\w*) \s*,\s* ["']-l?c["'] \s*,\s*
+# Python puts the program into the list, Node's spawn before it: spawn("bash", ["-c", command]).
+SHELL_ARG = re.compile(r"""(?ix)(?:["'][^"'\n]*\b(?:ba)?sh(?:\.exe)?["'] | \b\w*(?:bash|shell)\w* | \bsh) \s*,\s* (?:\[\s*)? ["']-l?c["'] \s*,\s*
                            (?P<cmd>[rbuf]{0,2}(?P<q>["'])(?:\\.|(?!(?P=q)).)*(?P=q) \s*[,\]] | )""")
 SHELL_ARG_FIX = ("Git Bash halves doubled backslashes in a command given as an argument: pass it on stdin "
                  "(bash -s) or in an environment variable (bash -c 'eval \"$CMD\"')")
