@@ -2,6 +2,10 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first. Findings are in [RESEARCH.md](RESEARCH.md), lessons in [LEARNINGS.md](LEARNINGS.md), runs in [TESTS.md](TESTS.md).
 
+## C-015 · 2026-12-25 · 0.5.3 · slow imports and busy cores
+- [references/python-host.md](references/python-host.md): an import that seems to hang on a busy drive, and maths libraries that take a thread per core on a busy CPU.
+- because: both looked like a hang and cost most of an hour; the second was measured with 24 and with 4 threads.
+
 ## C-014 · 2026-12-23 · 0.5.2 · program paths, time limits and lost CRs
 - [references/escapes.md](references/escapes.md): cmd.exe and a program path with forward slashes; the variable that hides programs in the current folder. The advice "forward slashes in paths" names both as exceptions, here and in rule 1.
 - [references/processes.md](references/processes.md): a Python time limit ends only the first process. [references/eol-encoding.md](references/eol-encoding.md): `sed`, `awk` and `grep` of Git Bash drop every CR and then say that there was none.
