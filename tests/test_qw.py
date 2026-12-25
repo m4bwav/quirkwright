@@ -43,13 +43,21 @@ class ShellArgument(unittest.TestCase):
     def test_a_command_that_can_lose_a_backslash_is_named(self):
         for text in ('subprocess.run(["bash", "-c", cmd])', "run([BASH, '-lc', line + ' 2>&1'])", 'Popen([git_bash, "-c", "{ " + x + "; }"])',
                      'run(["C:/Program Files/Git/bin/bash.exe", "-c",\n     command])', "spawn('bash', ['-c', cmd])", "run(process.env.BASH || 'bash', ['-c', `x ${y}`], o)", 'run([SH, "-c", text])',
-                     r"""run(["sh", "-c", r"printf 'a\\b'"])""", 'run(["/bin/sh", "-c", f"{x}\\n"])'):
+                     r"""run(["sh", "-c", r"printf 'a\\b'"])""", 'run(["/bin/sh", "-c", f"{x}\\n"])', 'run(["bash", "-c", f"cd {d} && {cmd}"])',
+                     "run(('bash', '-ec', cmd))", 'run(["bash", "--norc", "-e", "-c", cmd])', 'run(["bash", "-o", "pipefail", "-c", cmd])', 'run([shutil.which("bash"), "-c", cmd])',
+                     'run(["bash"] + ["-c", cmd])', """run(f"bash -c '{cmd}'", shell=True)""", """os.system("bash -c '" + cmd + "'")""", 'execSync(`bash -c "${cmd}"`)',
+                     'run(["bash", "-c", "grep a' + chr(92) * 4 + 'b f"])'):
             self.assertEqual(self.lines("\n" + text), [2], text)
 
     def test_what_is_safe_is_quiet(self):
         for text in ('run(["bash", "-c", "echo ok"])', 'run(["bash", "-s"], input=cmd)', "run(['bash', '-c', 'eval \"$CMD\"'], env=env)", "spawn('bash', ['-c', 'echo ok'])", "push(x, '-c', y)",
-                     'run(["bash", "x.sh"])', 'run(["python", "-c", code])', 'run([sys.executable, "-c", code])', "# bash -c is fine here", '# run(["bash", "-c", cmd]) was wrong'):
+                     'run(["bash", "x.sh"])', 'run(["python", "-c", code])', 'run([sys.executable, "-c", code])', "# bash -c is fine here", '# run(["bash", "-c", cmd]) was wrong',
+                     'run(["docker", "exec", "box", "bash", "-c", cmd])', "spawn('wsl', ['bash', '-lc', cmd])", 'run([powershell, "-c", cmd])', """run(["bash", "-c", "printf 'a\\nb'"])""",
+                     '"""Never.\n\n    run(["bash", "-c", cmd])\n"""\nx = 1', "/*\n * spawn('bash', ['-c', cmd])\n */", 'print("bash -c {x}")'):
             self.assertEqual(self.lines(text), [], text)
+
+    def test_the_end_of_one_string_is_not_the_start_of_a_docstring(self):
+        self.assertEqual(self.lines('x = """\na\n"""\nrun(["bash", "-c", cmd])\ny = """\nb\n"""\n'), [4])
 
     def test_check_names_it_in_sources_only(self):
         with tempfile.TemporaryDirectory() as d:

@@ -2,10 +2,14 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first. Findings are in [RESEARCH.md](RESEARCH.md), lessons in [LEARNINGS.md](LEARNINGS.md), runs in [TESTS.md](TESTS.md).
 
-## C-015 · 2026-12-25 · 0.6.0 · backslashes on the way into bash -c, and Git through a junction
-- `qw.py check` names lines of Python and JavaScript that hand a command to `bash -c` as an argument (`bash-c-argument`), and the write hook prints the two ways round it. [references/escapes.md](references/escapes.md) has the row.
+## C-016 · 2026-12-25 · 0.6.0 · backslashes on the way into bash -c, and Git through a junction
+- `qw.py check` names lines of Python and JavaScript that hand a command to `bash -c` as an argument (`bash-c-argument`), when it holds a doubled backslash or is not known there. Arguments kept in a variable of their own are not followed. The write hook prints the two ways round it. [references/escapes.md](references/escapes.md) has the row.
 - [references/paths.md](references/paths.md): Git reads and writes through a junction (`add`, `ls-files -o`, `restore`, `checkout`, `reset --hard`).
 - because: R-20261225-1. Nine of eleven commands with a backslash arrived changed, and nothing said so.
+
+## C-015 · 2026-12-25 · 0.5.3 · slow imports and busy cores
+- [references/python-host.md](references/python-host.md): an import that seems to hang on a busy drive, and maths libraries that take a thread per core on a busy CPU.
+- because: both looked like a hang and cost most of an hour; the second was measured with 24 and with 4 threads.
 
 ## C-014 · 2026-12-23 · 0.5.2 · program paths, time limits and lost CRs
 - [references/escapes.md](references/escapes.md): cmd.exe and a program path with forward slashes; the variable that hides programs in the current folder. The advice "forward slashes in paths" names both as exceptions, here and in rule 1.
