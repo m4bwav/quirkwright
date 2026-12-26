@@ -2,6 +2,10 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first. Findings are in [RESEARCH.md](RESEARCH.md), lessons in [LEARNINGS.md](LEARNINGS.md), runs in [TESTS.md](TESTS.md).
 
+## C-017 · 2026-12-25 · 0.6.1 · a Git revision that Git Bash rewrites
+- [references/escapes.md](references/escapes.md): `git show origin/main:.gitignore` is taken for a list of paths and changed on the way.
+- because: L-004 `msys-path-conversion` named only arguments that start with a slash. Reading a manifest from `origin/main` failed with an error about an "ambiguous argument", which says nothing about paths.
+
 ## C-016 · 2026-12-25 · 0.6.0 · backslashes on the way into bash -c, and Git through a junction
 - `qw.py check` names lines of Python and JavaScript that hand a command to `bash -c` as an argument (`bash-c-argument`), when it holds a doubled backslash or is not known there. Arguments kept in a variable of their own are not followed. The write hook prints the two ways round it. [references/escapes.md](references/escapes.md) has the row.
 - [references/paths.md](references/paths.md): Git reads and writes through a junction (`add`, `ls-files -o`, `restore`, `checkout`, `reset --hard`).
