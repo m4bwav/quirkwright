@@ -2,6 +2,10 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first. Findings are in [RESEARCH.md](RESEARCH.md), lessons in [LEARNINGS.md](LEARNINGS.md), runs in [TESTS.md](TESTS.md).
 
+## C-020 · 2026-12-30 · 0.6.4 · MSYS_NO_PATHCONV for a whole call breaks /d/ paths
+- [references/escapes.md](references/escapes.md): the variable also stops the conversion a `/d/...` argument needs.
+- because: exported at the top of a call, it left seven folders empty, and the tests that followed reported on nothing.
+
 ## C-019 · 2026-12-29 · 0.6.3 · the null device counts as a terminal
 - [references/processes.md](references/processes.md): `isatty()` is True for the empty input of a shell call, and `python -` never ends on it.
 - because: it stopped three sessions for 2 to 10 minutes each. The guard is in pythonwright 0.4.0.

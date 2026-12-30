@@ -106,7 +106,7 @@ Lessons that shaped [SKILL.md](SKILL.md). Seeded 2026-11-15 from a harvest of on
 ### L-004 · 2026-11-15 · Git Bash turns an argument with a leading slash into a Windows path (`msys-path-conversion`)
 - Trigger: harvest [7], baseline fail (also mangled `tasklist /FI`); again 2026-12-25 with `git show origin/main:.claude-plugin/plugin.json`, which has no leading slash
 - Hypothesis: Leading-slash args become Windows paths, and `a/b:.c` is read as a list of paths.
-- Rule: `MSYS_NO_PATHCONV=1`, `//flag`, or PowerShell. Rule 4.
+- Rule: `MSYS_NO_PATHCONV=1` in front of the one command (never exported: `/d/...` arguments then fail, seen 2026-12-30), `//flag`, or PowerShell. Rule 4.
 - Evidence: T-20261115-1 (run without the skill); eight revision forms printed through Python on 2026-12-25, the two of the form `origin/main:.x` changed
 - Status: active · last_confirmed 2026-12-25
 
