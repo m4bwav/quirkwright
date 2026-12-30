@@ -29,6 +29,8 @@ claude plugin marketplace add m4bwav/quirkwright
 claude plugin install quirkwright@quirkwright
 ```
 
+Google Antigravity: `agy plugin install https://github.com/m4bwav/quirkwright`. It converts the hooks too, but they are written for Claude Code and untested there.
+
 Or copy `skills/quirkwright/` into your agent's skills folder. The skill text is plain markdown, so Copilot, Codex and Cursor can read it too.
 
 ## Private notes
