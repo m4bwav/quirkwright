@@ -4,7 +4,7 @@ Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest fi
 
 ## C-018 · 2026-12-29 · 0.6.2 · lost arguments, ignored Ctrl+C, no wmic, exit codes of dependency checks
 - [references/escapes.md](references/escapes.md): a line break in an argument for a `.cmd` file.
-- [references/processes.md](references/processes.md): Ctrl+C that a child of an agent's shell ignores, `wmic` gone, and what the exit codes of npm audit, dotnet and osv-scanner do not tell.
+- [references/processes.md](references/processes.md): Ctrl+C that a child of the agent's Git Bash ignores, `wmic` gone, and what the exit codes of npm audit, dotnet and osv-scanner do not tell.
 - because: each cost a test or gave a false "all is well" in the last week. In two public tools the exit code of an unreachable registry had passed for a clean result.
 
 ## C-017 · 2026-12-25 · 0.6.1 · a Git revision that Git Bash rewrites
