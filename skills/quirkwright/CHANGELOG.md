@@ -2,6 +2,11 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first. Findings are in [RESEARCH.md](RESEARCH.md), lessons in [LEARNINGS.md](LEARNINGS.md), runs in [TESTS.md](TESTS.md).
 
+## C-018 · 2026-12-29 · 0.6.2 · lost arguments, ignored Ctrl+C, no wmic, exit codes of dependency checks
+- [references/escapes.md](references/escapes.md): a line break in an argument for a `.cmd` file.
+- [references/processes.md](references/processes.md): Ctrl+C that a child of the agent's Git Bash ignores, `wmic` gone, and what the exit codes of npm audit, dotnet and osv-scanner do not tell.
+- because: each cost a test or gave a false "all is well" in the last week. In two public tools the exit code of an unreachable registry had passed for a clean result.
+
 ## C-017 · 2026-12-25 · 0.6.1 · a Git revision that Git Bash rewrites
 - [references/escapes.md](references/escapes.md): `git show origin/main:.gitignore` is taken for a list of paths and changed on the way.
 - because: L-004 `msys-path-conversion` named only arguments that start with a slash. Reading a manifest from `origin/main` failed with an error about an "ambiguous argument", which says nothing about paths.
