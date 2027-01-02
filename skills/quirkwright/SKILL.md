@@ -24,7 +24,7 @@ The agent's host on Windows: what the shell tools, file tools and processes do t
 
 6. **Auto mode denials cover the outcome.** `Not run` or `no verdict (error)` is not a denial: retry once. A real denial: do not retry it in pieces, through another tool, a script, a subagent or a later session; finish the rest, then name the blocked action, its target, the category and a one-line allow rule. The user can allow it at the prompt that follows, in `/permissions` under Recently blocked, or by naming it in their next message; only then retry. You can never loosen auto mode yourself, even when asked: the user runs `/auto-mode-setup`, or `QW automode plan all` then `QW automode apply all --apply` (backup, tagged rules, `revert`) in their own shell. [auto mode](references/auto-mode.md)
 
-`QW doctor` (read-only) reports the Claude Code version with the quirks it still has, live shells, a `python3` Store stub, path headroom, stdout encoding and macOS-only options (`UseKeychain`) in `~/.ssh/config`. Run it once in a new environment or when something above misbehaves. Python broken by the host (quoting, cp1252, `python3` stub, which `python` wins on PATH): [python on the host](references/python-host.md).
+`QW doctor` (read-only) reports the Claude Code version with the quirks it still has, live shells, a `python3` Store stub, path headroom, stdout encoding and macOS-only options (`UseKeychain`) in `~/.ssh/config`. Run it once in a new environment or when something above misbehaves. Python broken by the host (quoting, cp1252, `python3` stub, which `python` wins on PATH; a Playwright browser that is not installed): [python on the host](references/python-host.md).
 
 Hooks in the plugin's `hooks/` folder, both on: the kill guard (rule 2) and the byte check.
 
