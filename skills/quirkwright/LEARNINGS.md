@@ -97,6 +97,7 @@ Lessons that shaped [SKILL.md](SKILL.md). Seeded 2026-11-15 from a harvest of on
 - Status: active · last_confirmed 2026-12-22
 
 ### L-005 · 2026-11-15 · Python text mode writes CRLF (`python-textmode-crlf`)
+- helpful 0 · harmful 0 · missed 1
 - Trigger: harvest [10-12], baseline fail
 - Hypothesis: Text-mode writes CRLF.
 - Rule: Bytes in, bytes out. Rule 3.
