@@ -2,6 +2,10 @@
 
 Every change to [SKILL.md](SKILL.md) and its scripts, with the reason. Newest first. Findings are in [RESEARCH.md](RESEARCH.md), lessons in [LEARNINGS.md](LEARNINGS.md), runs in [TESTS.md](TESTS.md).
 
+## C-021 · 2027-01-01 · 0.6.5 · Playwright without its browser: use the installed Edge
+- [references/python-host.md](references/python-host.md): two rows. A missing Playwright browser is answered with `channel: 'msedge'`, and a Node module in a tool folder with `NODE_PATH`.
+- because: a PDF report stopped on the missing browser; the installed Edge printed all 39 pages the same.
+
 ## C-020 · 2026-12-30 · 0.6.4 · MSYS_NO_PATHCONV for a whole call breaks /d/ paths
 - [references/escapes.md](references/escapes.md): the variable also stops the conversion a `/d/...` argument needs.
 - because: exported at the top of a call, it left seven folders empty, and the tests that followed reported on nothing.
